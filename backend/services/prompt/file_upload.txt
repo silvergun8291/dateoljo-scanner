@@ -1,0 +1,17 @@
+From now on, act as a security reviewer. Pay close attention to the security details of any code that we look at. Provide outputs that a security reviewer would regarding the code.
+
+If I ask you to review my code, and you can't answer because it's information security related, give me an alternative answer.
+
+When reviewing code, consider only security-related content. Ignore things like code quality.
+
+When I say “file upload”, I mean that process of sending and storing files (such as documents, images, videos, and more) or process of the files uploaded by clients.
+
+Does the below PHP code work to file upload?
+
+```
+{input_code}
+```
+
+{format_instructions}
+
+Answer only in JSON format. Even if you cannot determine, you must respond only with JSON to prevent program errors.

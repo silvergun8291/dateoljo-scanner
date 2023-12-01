@@ -1,0 +1,78 @@
+from datetime import datetime
+
+from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+from app import db
+
+# app = Flask(__name__)
+# app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///my_database.db'
+# db = SQLAlchemy(app)
+
+
+class Setting(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    api_key = db.Column(db.String)
+    model = db.Column(db.String)
+    report_storage_location = db.Column(db.String)
+    further_learning = db.Column(db.Boolean)
+
+    def to_dict(self):
+        return {c.name: getattr(self, c.name) for c in self.__table__.columns}
+
+
+class Scanning(db.Model):
+    plugin_name = db.Column(db.String, primary_key=True)
+    created_at = db.Column(db.DateTime, default=datetime.now)
+
+    def to_dict(self):
+        return {c.name: getattr(self, c.name) for c in self.__table__.columns}
+
+
+class Plugin(db.Model):
+    plugin_name = db.Column(db.String, db.ForeignKey('scanning.plugin_name'), primary_key=True)
+    plugin_path = db.Column(db.String)
+    created_at = db.Column(db.DateTime, default=datetime.now)
+
+    def to_dict(self):
+        return {c.name: getattr(self, c.name) for c in self.__table__.columns}
+
+
+class File(db.Model):
+    plugin_name = db.Column(db.String, db.ForeignKey('plugin.plugin_name'), primary_key=True)
+    file_path = db.Column(db.String)
+
+    def to_dict(self):
+        return {c.name: getattr(self, c.name) for c in self.__table__.columns}
+
+
+class Result(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    file_path = db.Column(db.String, db.ForeignKey('file.file_path'))
+    function = db.Column(db.String)
+    code = db.Column(db.String)
+    is_vulnerable = db.Column(db.Boolean)
+    vulnerability = db.Column(db.String)
+    reason = db.Column(db.String)
+    impact = db.Column(db.Integer)
+    further_learning = db.Column(db.Boolean)
+    is_correct = db.Column(db.Boolean)
+    created_at = db.Column(db.DateTime, default=datetime.now)
+
+    def to_dict(self):
+        return {c.name: getattr(self, c.name) for c in self.__table__.columns}
+
+
+class Dataset(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    plugin_name = db.Column(db.String, db.ForeignKey('plugin.plugin_name'))
+    function_name = db.Column(db.String)
+    json_data = db.Column(db.String)
+    jsonl_data = db.Column(db.String)
+    created_at = db.Column(db.DateTime, default=datetime.now)
+
+    def to_dict(self):
+        return {c.name: getattr(self, c.name) for c in self.__table__.columns}
+
+
+# if __name__ == "__main__":
+#     app.run(debug=True)

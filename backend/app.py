@@ -1,0 +1,561 @@
+from flask import Flask, jsonify, request, make_response
+from flask_sqlalchemy import SQLAlchemy
+from services.scanner import scanning
+from sqlalchemy.exc import IntegrityError
+import subprocess
+import json
+from datetime import datetime
+
+from flask_restx import Api, Resource, fields, reqparse
+
+db = SQLAlchemy()
+from models import *
+
+def check_php_installation():
+    try:
+        # 실행할 명령어
+        command = ["php", "--version"]
+
+        # subprocess를 사용하여 명령어 실행
+        result = subprocess.run(command, capture_output=True, text=True)
+
+        # 반환된 결과에서 PHP 버전 정보를 확인
+        php_version_info = result.stdout.lower()
+
+        # PHP 버전 정보에 "php"가 포함되어 있으면 PHP가 설치된 것으로 간주
+        if "php" in php_version_info:
+            print("PHP is installed.")
+        else:
+            print("PHP is not installed. Exiting.")
+            exit(1)
+    except:
+        print("PHP is not installed. Exiting.")
+        exit(1)
+
+
+
+
+
+
+
+
+
+
+
+def create_app():
+    from services.result import scanning_result
+    from services.further_learning import manage_dataset
+    from services.further_learning import learning_process
+    app = Flask(__name__)
+    
+    # Your app configuration goes here
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///scanner.db'
+
+    # Initialize SQLAlchemy with your Flask app
+    db.init_app(app)
+    
+    # The rest of your app setup goes here
+    with app.app_context():
+        db.create_all()
+        
+    api = Api(app, version='1.0', title='Dateoljo Scanner API', description='php Vulnerability Scanner API', doc="/")
+
+    apiModel_settings = api.model('설정 저장 API 모델', {
+    'api_key': fields.String(description='API 키'),
+    'model': fields.String(description='LLM 이름'),
+    'report_storage_location': fields.String(description='보고서 저장 위치'),
+    'further_learning': fields.Boolean(description='추가 학습 기능 켜기/끄기')
+    })
+
+    apiModel_scanning = api.model('스캐닝 요청 API 모델', {
+    'plugin_path': fields.String(required=True, description='Scanning path'),
+    'deep_scan': fields.Boolean(required=True, description='Deep Scanning, True or False')
+})
+
+    @api.route('/vul-scans')
+    class api_scanning(Resource):
+        @api.expect(apiModel_scanning)
+        def post(self):
+            '''
+            스캐닝 실행
+            '''
+            data = request.get_json()
+            plugin_path: str = data.get('plugin_path')
+            deep_scan: bool = data.get('deep_scan')
+            result = scanning.main(plugin_path, deep_scan)
+            # print(result)
+            return "Scanning"
+    
+    @api.route('/settings')
+    class api_settings(Resource):
+        def get(self):
+            '''
+            설정값 로드
+            '''
+            # 확인하려는 ID
+            id_to_check = 1
+
+            existing_setting = Setting.query.filter_by(id=id_to_check).first()
+
+            if not existing_setting:
+                return jsonify({'error': 'Settings not found'}), 404
+
+            # 설정 정보를 JSON 형식으로 반환
+            settings_data = {
+                'api_key': existing_setting.api_key,
+                'model': existing_setting.model,
+                'report_storage_location': existing_setting.report_storage_location,
+                'further_learning': existing_setting.further_learning
+            }
+
+            return make_response(jsonify(settings_data), 200)
+        
+        @api.expect(apiModel_settings)
+        def post(self):
+            '''
+            설정값 저장
+            '''
+            
+            data = request.get_json()
+
+            # 확인하려는 ID
+            id_to_check = 1
+
+            existing_setting = Setting.query.filter_by(id=id_to_check).first()
+
+            if not existing_setting:
+                # 존재하지 않으면 새로 생성
+                new_setting = Setting(id=id_to_check)
+                db.session.add(new_setting)
+                existing_setting = new_setting  # 새로 생성된 레코드를 existing_setting에 할당
+
+            # API Key이 전달되면 업데이트
+            if 'api_key' in data:
+                existing_setting.api_key = data['api_key']
+
+            # 모델명이 전달되면 업데이트
+            if 'model' in data:
+                existing_setting.model = data['model']
+
+            # 보고서 저장 위치가 전달되면 업데이트
+            if 'report_storage_location' in data:
+                existing_setting.report_storage_location = data['report_storage_location']
+
+            # 추가 학습 기능이 전달되면 업데이트
+            if 'further_learning' in data:
+                existing_setting.further_learning = data['further_learning']
+
+            try:
+                db.session.commit()
+                return make_response(jsonify({'message': 'Settings stored or updated successfully'}), 200)
+            except IntegrityError:
+                db.session.rollback()
+                return make_response(jsonify({'error': 'IntegrityError - Duplicate entry'}), 400)
+
+    # @api.route('/api/save_settings', methods=['POST'])
+    # class apiSettings(Resource):
+    #     @api.marshal_with(settings_model, envelope='resource')
+        
+        
+    # @api.route('/php_check')
+    # class api_php_check(Resource):
+    #     def get(self):
+    #         '''
+    #         php 설치 여부 확인 API
+    #         '''
+    #         try:
+    #             # PHP 스크립트 실행
+    #             subprocess.run(['php', '-r', 'echo "PHP is installed and running";'], check=True)
+                
+    #             # PHP가 정상적으로 실행되었다면 해당 메시지를 JSON 형태로 반환
+    #             return make_response(jsonify({'php_installed': True, 'message': 'PHP is installed and running'}), 200)
+            
+    #         except:
+    #             # PHP 스크립트 실행 중 에러가 발생하면 PHP가 설치되지 않았다고 판단
+    #             return make_response(jsonify({'php_installed': False, 'message': 'PHP is not installed'}), 200)
+            
+        
+    # @api.route('/results')
+    # class api_results(Resource):
+    #     def get(self):
+    #         '''
+    #         results 로드
+    #         '''
+    #         results = Result.query.all()
+    #         result_list = []
+
+    #         for result in results:
+    #             result_data = {
+    #                 'id': result.id,
+    #                 'file_path': result.file_path,
+    #                 'function': result.function,
+    #                 'code': result.code,
+    #                 'is_vulnerable': result.is_vulnerable,
+    #                 'vulnerability': result.vulnerability,
+    #                 'reason': result.reason,
+    #                 'impact': result.impact,
+    #                 'further_learning': result.further_learning,
+    #                 'is_correct': result.is_correct,
+    #                 'created_at': result.created_at.isoformat()  # ISO 포맷으로 변환
+    #             }
+    #             result_list.append(result_data)
+
+    #         return make_response(jsonify(result_list), 200)
+        
+
+
+
+    @api.route('/testapi/dummy/results')
+    class DummyApiPostResults(Resource):
+        def post(self):
+            '''
+            테스트용 Result 더미 생성 API
+            '''
+            try:
+                # 더미 데이터 생성
+                dummy_data = {
+                    'file_path': 'dummy_file_path',
+                    'function': 'dummy_function',
+                    'code': 'dummy_code',
+                    'is_vulnerable': True,
+                    'vulnerability': 'dummy_vulnerability',
+                    'reason': 'dummy_reason',
+                    'impact': 1,
+                    'further_learning': False,
+                    'is_correct': True,
+                    # 'created_at'은 기본값인 현재 날짜 및 시간 사용
+                }
+
+                # 더미 데이터를 이용하여 Result 객체 생성 및 추가
+                result = Result(**dummy_data)
+                db.session.add(result)
+                
+                # 변경사항을 데이터베이스에 반영
+                db.session.commit()
+
+                return {'message': 'Dummy data added successfully.'}, 201
+            except Exception as e:
+                # 예외가 발생하면 롤백하고 오류 응답을 반환
+                db.session.rollback()
+                return {'error': str(e)}, 500
+            
+    
+
+    
+    # @api.route('/old/results2')
+    # class api_results2(Resource):
+    #     @api.doc(params={'plugin_name': 'Name of the plugin', 'order_by': 'Order results by "impact" or "vulnerability" or "None"'})
+    #     def get(self):
+    #         """
+    #         스캔 결과 로드 2
+    #         """
+    #         abc = scanning_result.get_scan_results(request.args.get('plugin_name'), request.args.get('order_by'))
+    #         print(abc)
+    #         return make_response(abc)
+    
+    # @api.route('/old/results3')
+    # class api_results3(Resource):
+    #     @api.doc(params={'plugin_name': 'Name of the plugin',})
+    #     def get(self):
+    #         """
+    #         스캔 결과 로드 3 (취약한 경우만)
+    #         """
+    #         return make_response(scanning_result.get_scan_results_vulnerable(request.args.get('plugin_name')))
+    
+    @api.route('/results')
+    class ResultResource(Resource):
+        @api.doc(params={
+            'function': 'Filter results by function',
+            'file_path': 'Filter results by file_path',
+            'sort_by_function': 'Sort results by function (asc or desc)',
+            'sort_by_file_path': 'Sort results by file_path (asc or desc)',
+            'sort_by_created_at': 'Sort results by created_at (asc or desc)',
+            'is_vulnerable': 'Filter results by vulnerability status (True or False)',
+            'sort_by_vulnerability': 'Sort results by vulnerability (asc or desc)',
+            'sort_by_impact': 'Sort results by impact (asc or desc)'  # Added sort_by_impact parameter
+        })
+        def get(self):
+            # 파라미터 설정
+            parser = reqparse.RequestParser()
+            parser.add_argument('function', type=str, help='Filter results by function')
+            parser.add_argument('file_path', type=str, help='Filter results by file_path')
+            parser.add_argument('sort_by_function', type=str, help='Sort results by function (asc or desc)')
+            parser.add_argument('sort_by_file_path', type=str, help='Sort results by file_path (asc or desc)')
+            parser.add_argument('sort_by_created_at', type=str, help='Sort results by created_at (asc or desc)')
+            parser.add_argument('is_vulnerable', type=bool, help='Filter results by vulnerability status (True or False)')
+            parser.add_argument('sort_by_vulnerability', type=str, help='Sort results by vulnerability (asc or desc)')
+            parser.add_argument('sort_by_impact', type=str, help='Sort results by impact (asc or desc)')  # Added sort_by_impact
+            args = parser.parse_args()
+
+            # 검색 조건 설정
+            query = Result.query
+            if args['function']:
+                query = query.filter(Result.function == args['function'])
+            if args['file_path']:
+                query = query.filter(Result.file_path == args['file_path'])
+            if args['is_vulnerable'] is not None:
+                query = query.filter(Result.is_vulnerable == args['is_vulnerable'])
+
+            # 정렬 조건 설정
+            if args['sort_by_function'] == 'asc':
+                query = query.order_by(Result.function.asc())
+            elif args['sort_by_function'] == 'desc':
+                query = query.order_by(Result.function.desc())
+
+            if args['sort_by_file_path'] == 'asc':
+                query = query.order_by(Result.file_path.asc())
+            elif args['sort_by_file_path'] == 'desc':
+                query = query.order_by(Result.file_path.desc())
+
+            if args['sort_by_created_at'] == 'asc':
+                query = query.order_by(Result.created_at.asc())
+            elif args['sort_by_created_at'] == 'desc':
+                query = query.order_by(Result.created_at.desc())
+
+            if args['sort_by_vulnerability'] == 'asc':
+                query = query.order_by(Result.vulnerability.asc())
+            elif args['sort_by_vulnerability'] == 'desc':
+                query = query.order_by(Result.vulnerability.desc())
+
+            if args['sort_by_impact'] == 'asc':
+                query = query.order_by(Result.impact.asc())
+            elif args['sort_by_impact'] == 'desc':
+                query = query.order_by(Result.impact.desc())  # Added sorting by impact
+
+            # 결과를 JSON 형태로 반환
+            result_list = []
+            for result in query.all():
+                result_dict = {
+                    'id': result.id,
+                    'file_path': result.file_path,
+                    'function': result.function,
+                    'code': result.code,
+                    'is_vulnerable': result.is_vulnerable,
+                    'vulnerability': result.vulnerability,
+                    'reason': result.reason,
+                    'impact': result.impact,
+                    'further_learning': result.further_learning,
+                    'is_correct': result.is_correct,
+                    'created_at': result.created_at.strftime('%Y-%m-%dT%H:%M:%S')  # Format datetime as string
+                }
+                result_list.append(result_dict)
+
+            return make_response(jsonify({'results': result_list}), 200)
+
+        def delete(self):
+            '''
+            results 비우기
+            '''
+            try:
+                # 모든 결과 삭제
+                Result.query.delete()
+                
+                # 변경사항을 데이터베이스에 반영
+                db.session.commit()
+
+                return make_response(jsonify({'message': 'All results deleted successfully.'}), 200)
+            except Exception as e:
+                # 예외가 발생하면 롤백하고 오류 응답을 반환
+                db.session.rollback()
+                return make_response(jsonify({'error': str(e)}), 500)
+
+
+    @api.route('/results/<int:result_id>')
+    class UpdateResultResource(Resource):
+        @api.doc(description='Update is_correct for a result by ID')
+        @api.expect(api.model('UpdateResultInput', {
+            'is_correct': fields.Boolean(description='Updated correct status')
+        }))
+        def put(self, result_id):
+            # 파라미터 설정
+            args = api.payload
+
+            # 해당 ID의 결과 찾기
+            result = Result.query.get(result_id)
+
+            if result:
+                # is_correct 갱신
+                result.is_correct = args.get('is_correct')
+
+                # 데이터베이스에 반영
+                db.session.commit()
+
+                # 결과를 JSON 형태로 반환
+                result_dict = {
+                    'id': result.id,
+                    'file_path': result.file_path,
+                    'function': result.function,
+                    'code': result.code,
+                    'is_vulnerable': result.is_vulnerable,
+                    'vulnerability': result.vulnerability,
+                    'reason': result.reason,
+                    'impact': result.impact,
+                    'further_learning': result.further_learning,
+                    'is_correct': result.is_correct,
+                    'created_at': result.created_at.strftime('%Y-%m-%dT%H:%M:%S')  # Format datetime as string
+                }
+
+                return make_response(jsonify({'result': result_dict}), 200)
+            else:
+                return make_response(jsonify({'error': f'Result with ID {result_id} not found'}), 404)
+        
+        
+    # @api.route('/datasets')
+    # class api_datasets_search(Resource):
+    #     @api.doc(params={'function_name': '검색할 함수명'})
+    #     def get(self):
+    #         '''
+    #         Dataset 로드
+    #         '''
+    #         return make_response(manage_dataset.search_with_function_name(request.args.get('function_name')))
+
+    # 데이터셋 목록 및 생성을 다루는 리소스
+    @api.route('/datasets')
+    class DatasetResource(Resource):
+        dataset_input = api.model('DatasetInput', {
+            'plugin_name': fields.String(required=True, description='Plugin name'),
+            'function_name': fields.String(required=True, description='Function name'),
+            'json_data': fields.String(required=True, description='JSON data'),
+            'jsonl_data': fields.String(required=True, description='JSONL data')
+        })
+
+        @api.doc(params={'sort_by_created_at': 'Sort datasets by created_at (asc or desc)'})
+        def get(self):
+            # 파라미터 설정
+            parser = reqparse.RequestParser()
+            parser.add_argument('sort_by_created_at', type=str, help='Sort datasets by created_at (asc or desc)')
+            args = parser.parse_args()
+
+            # 정렬 조건 설정
+            if args['sort_by_created_at'] == 'asc':
+                datasets = Dataset.query.order_by(Dataset.created_at.asc()).all()
+            elif args['sort_by_created_at'] == 'desc':
+                datasets = Dataset.query.order_by(Dataset.created_at.desc()).all()
+            else:
+                datasets = Dataset.query.all()
+
+            # 결과를 JSON 형태로 반환
+            dataset_list = []
+            for dataset in datasets:
+                dataset_dict = {
+                    'id': dataset.id,
+                    'plugin_name': dataset.plugin_name,
+                    'function_name': dataset.function_name,
+                    'json_data': dataset.json_data,
+                    'jsonl_data': dataset.jsonl_data,
+                    'created_at': dataset.created_at.strftime('%Y-%m-%dT%H:%M:%S')  # Format datetime as string
+                }
+                dataset_list.append(dataset_dict)
+
+            return make_response(jsonify({'datasets': dataset_list}))
+
+        @api.doc(description='Create a new dataset')
+        @api.expect(dataset_input)
+        def post(self):
+            # 파라미터 설정
+            args = api.payload
+
+            # 새로운 데이터셋 생성
+            new_dataset = Dataset(
+                plugin_name=args['plugin_name'],
+                function_name=args['function_name'],
+                json_data=args['json_data'],
+                jsonl_data=args['jsonl_data']
+            )
+
+            # 데이터베이스에 추가 및 저장
+            db.session.add(new_dataset)
+            db.session.commit()
+
+            # 결과를 JSON 형태로 반환
+            dataset_dict = {
+                'id': new_dataset.id,
+                'plugin_name': new_dataset.plugin_name,
+                'function_name': new_dataset.function_name,
+                'json_data': new_dataset.json_data,
+                'jsonl_data': new_dataset.jsonl_data,
+                'created_at': new_dataset.created_at.strftime('%Y-%m-%dT%H:%M:%S')  # Format datetime as string
+            }
+
+            return make_response(jsonify({'dataset': dataset_dict}), 201)  # 201 Created 상태 코드
+    
+    @api.route('/llms')
+    class api_model_list(Resource):
+        def get(self):
+            '''
+            사용 가능한 OpenAI 모델 리스트 로드
+            '''
+            return make_response(learning_process.model_list(), 200)
+        
+    
+    @api.route('/finetune')
+    class api_finetune(Resource):
+        def get(self):
+            '''
+            Finetune 진행 상황 / 결과 확인
+            '''
+            return make_response(learning_process.finetune_progress())
+        def post(self):
+            '''
+            Finetune 실행
+            '''
+            return make_response(learning_process.finetune())
+        
+    
+
+    return app
+
+if __name__ == '__main__':
+    check_php_installation()
+    app = create_app()
+    app.run(debug=False)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# @app.route('/api/results')
+# def results():
+#     try:
+#         # JSON이 담긴 폴더
+#         folder_path = '.\\scanning_result'
+
+#         # 폴더 내의 모든 파일을 검색하고 JSON 파일을 필터링
+#         json_files = [f for f in os.listdir(folder_path) if f.endswith('.json')]
+
+#         # JSON 파일들의 내용을 저장할 리스트
+#         all_json_data = []
+
+#         # 각 JSON 파일을 읽어와 리스트에 추가
+#         for json_file in json_files:
+#             json_file_path = os.path.join(folder_path, json_file)
+#             with open(json_file_path, 'r') as file:
+#                 data = json.load(file)
+#                 all_json_data.append({json_file: data})
+
+#         # JSON 형태로 데이터 반환
+#         return jsonify(all_json_data)
+
+#     except Exception as e:
+#         # 오류가 발생했을 때 예외 처리
+#         return jsonify({'error': str(e)}), 500
+
+
+
+
+
+
+
+
+
+
