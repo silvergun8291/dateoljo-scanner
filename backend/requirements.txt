@@ -6,3 +6,4 @@ tiktoken==0.5.1
 Flask=2.3.3
 flask_sqlalchemy==3.1.1
 flask-restx==1.2.0
+flask-cors==4.0.0
