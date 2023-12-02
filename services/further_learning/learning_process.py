@@ -1,31 +1,13 @@
 import os
-
 import openai
-from dotenv import load_dotenv
 
-load_dotenv()
-openai.api_key = os.environ["OPENAI_API_KEY"]
 
-def finetune(api_key, llm_model):
-    # openai.api_key = os.environ["OPENAI_API_KEY"]
-    openai.api_key = api_key
-    # llm_model = os.environ["LLM_MODEL"]
-    print(llm_model)
-    file_create = openai.File.create(
-        file=open("./learning/dataset.jsonl", "rb"),
-        purpose="fine-tune"
-    )
-    print(file_create)
-    finetune_job = openai.FineTuningJob.create(
-        training_file=file_create.get("id"), 
-        model="gpt-3.5-turbo-1106",
-        suffix="vulscan"
-    )
-    print(finetune_job)
+
+
+
     
 def finetune_progress():
-    openai.api_key = os.environ["OPENAI_API_KEY"]
-    return openai.FineTuningJob.list(limit=10)
+    return 
 
 def model_list():
     model_list = openai.Model.list()

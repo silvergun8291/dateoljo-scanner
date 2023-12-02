@@ -48,6 +48,7 @@ def create_app():
     from services.result import scanning_result
     from services.further_learning import manage_dataset
     from services.further_learning import learning_process
+    import openai
     app = Flask(__name__)
     CORS(app)
     
@@ -516,27 +517,63 @@ def create_app():
 
             return make_response(jsonify({'dataset': dataset_dict}), 201)  # 201 Created 상태 코드
     
-    @api.route('/api/llms')
+    @api.route('/api/openai/llms')
     class api_model_list(Resource):
         def get(self):
             '''
             사용 가능한 OpenAI 모델 리스트 로드
             '''
-            return make_response(learning_process.model_list(), 200)
+            settings = Setting.query.first()
+            api_key = settings.api_key
+            openai.api_key = api_key
+            model_list = openai.Model.list()
+            # print(model_list)
+            ids = [item["id"] for item in model_list["data"]]
+            # print(ids)
+            filtered_ids = [model_id for model_id in ids if model_id.startswith("gpt") or model_id.startswith("ft")]
+            print(filtered_ids)
+            return make_response(jsonify(filtered_ids), 200)
         
     
-    @api.route('/api/finetune')
+    @api.route('/api/openai/finetune')
     class api_finetune(Resource):
+        apiModel_finetune = api.model('FinetuneInput', {
+            'model': fields.String(required=True, description='파인튜닝 베이스 모델')
+        })
+        @api.doc(params={'sort_by_created_at': 'Sort datasets by created_at (asc or desc)'})
         def get(self):
             '''
             Finetune 진행 상황 / 결과 확인
             '''
-            return make_response(learning_process.finetune_progress())
+            settings = Setting.query.first()
+            api_key = settings.api_key
+            openai.api_key = api_key
+            return make_response(openai.FineTuningJob.list(limit=10))
+        
+        @api.expect(apiModel_finetune)
         def post(self):
             '''
             Finetune 실행
             '''
-            return make_response(learning_process.finetune())
+            data = request.get_json()
+            llm_model = data.get('model')
+            settings = Setting.query.first()
+            api_key = settings.api_key
+            openai.api_key = api_key
+
+            print(llm_model)
+            file_create = openai.File.create(
+                file=open("./learning/dataset.jsonl", "rb"),
+                purpose="fine-tune"
+            )
+            print(file_create)
+            finetune_job = openai.FineTuningJob.create(
+                training_file=file_create.get("id"), 
+                model="gpt-3.5-turbo-1106",
+                suffix="vulscan"
+            )
+            print(finetune_job)
+            return make_response(jsonify(finetune_job))
         
     
 
