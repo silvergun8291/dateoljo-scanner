@@ -322,7 +322,10 @@ def create_app():
                 if args['filter_by_vulnerability']:
                     query = query.filter(Result.vulnerability == args['filter_by_vulnerability'])
 
-                    # 정렬 조건 설정
+                # 기본 정렬 (최근 순서로)
+                query = query.order_by(Result.created_at.desc())
+
+                # 정렬 조건 설정
                 if args['sort_by_function'] == 'asc':
                     query = query.order_by(Result.function.asc())
                 elif args['sort_by_function'] == 'desc':
