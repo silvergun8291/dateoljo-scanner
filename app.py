@@ -61,7 +61,7 @@ def create_app():
     with app.app_context():
         db.create_all()
         
-    api = Api(app, version='1.0', title='Dateoljo Scanner API', description='php Vulnerability Scanner API', doc="/api-docs")
+    api = Api(app, version='1.0', title='Dateoljo Scanner API', description='php Vulnerability Scanner API', doc="/")
 
     apiModel_settings = api.model('설정 저장 API 모델', {
     'api_key': fields.String(description='API 키'),
