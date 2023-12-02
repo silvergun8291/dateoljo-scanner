@@ -1,13 +1,13 @@
-from flask import Flask, jsonify
-from flask_sqlalchemy import SQLAlchemy
 import json
-from app import db
+
+from flask import jsonify
+
+from models import *
+
 
 # app = Flask(__name__)
 # app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///scanner.db'
 # db = SQLAlchemy(app)
-
-from models import *
 
 
 def get_scan_results(plugin_name: str, order_by: str = None) -> json:

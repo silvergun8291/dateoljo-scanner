@@ -1,8 +1,7 @@
 from datetime import datetime
 
-from flask import Flask
-from flask_sqlalchemy import SQLAlchemy
 from app import db
+
 
 # app = Flask(__name__)
 # app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///my_database.db'
@@ -56,6 +55,7 @@ class Result(db.Model):
     impact = db.Column(db.Integer)
     further_learning = db.Column(db.Boolean)
     is_correct = db.Column(db.Boolean)
+    false_positive_reason = db.Column(db.String)
     created_at = db.Column(db.DateTime, default=datetime.now)
 
     def to_dict(self):

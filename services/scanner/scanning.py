@@ -1,22 +1,19 @@
+import datetime
 import glob
 import shutil
-import datetime
 from collections import OrderedDict
 
-from flask import Flask
-from flask_sqlalchemy import SQLAlchemy
-
+from app import db
+from models import Scanning, Plugin, File, Result
 from services.scanner.check_sanitizer import *
 from services.scanner.detect_file_upload import *
 from ..php_parser import parsing
 from ..utils import file_utils
-from app import db
+
 
 # app = Flask(__name__)
 # app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///scanner.db'
 # db = SQLAlchemy()
-
-from models import Scanning, Plugin, File, Result
 # db.init_app(app)
 
 def delete_all_files_in_directory(directory_path):
