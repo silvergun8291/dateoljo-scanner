@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request, make_response
+from flask import Flask, jsonify, request, make_response, render_template
 from flask_sqlalchemy import SQLAlchemy
 from services.scanner import scanning
 from sqlalchemy.exc import IntegrityError
@@ -61,7 +61,7 @@ def create_app():
     with app.app_context():
         db.create_all()
         
-    api = Api(app, version='1.0', title='Dateoljo Scanner API', description='php Vulnerability Scanner API', doc="/")
+    api = Api(app, version='1.0', title='Dateoljo Scanner API', description='php Vulnerability Scanner API', doc="/api")
 
     apiModel_settings = api.model('설정 저장 API 모델', {
     'api_key': fields.String(description='API 키'),
@@ -74,6 +74,28 @@ def create_app():
     'plugin_path': fields.String(required=True, description='Scanning path'),
     'deep_scan': fields.Boolean(required=True, description='Deep Scanning, True or False')
 })
+    @app.route('/dashboard.html')
+    def web_dashboard():
+        return render_template('dashboard.html')
+    @app.route('/learning.html')
+    def web_learning():
+        return render_template('learning.html')
+    @app.route('/result.html')
+    def web_results():
+        return render_template('result.html')
+    @app.route('/code.html')
+    def web_code():
+        return render_template('code.html')
+    @app.route('/scanning.html')
+    def web_scanning():
+        return render_template('scanning.html')
+    @app.route('/settings.html')
+    def web_settings():
+        return render_template('settings.html')
+    @app.route('/storage.html')
+    def web_storage():
+        return render_template('storage.html')
+    
 
     @api.route('/vul-scans')
     class api_scanning(Resource):
