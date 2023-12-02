@@ -61,7 +61,7 @@ def create_app():
     with app.app_context():
         db.create_all()
         
-    api = Api(app, version='1.0', title='Dateoljo Scanner API', description='php Vulnerability Scanner API', doc="/api")
+    api = Api(app, version='1.0', title='Dateoljo Scanner API', description='php Vulnerability Scanner API', doc="/api-docs")
 
     apiModel_settings = api.model('설정 저장 API 모델', {
     'api_key': fields.String(description='API 키'),
@@ -97,7 +97,7 @@ def create_app():
         return render_template('storage.html')
     
 
-    @api.route('/vul-scans')
+    @api.route('/api/vul-scans')
     class api_scanning(Resource):
         @api.expect(apiModel_scanning)
         def post(self):
@@ -111,7 +111,7 @@ def create_app():
             # print(result)
             return make_response(jsonify(result))
     
-    @api.route('/settings')
+    @api.route('/api/settings')
     class api_settings(Resource):
         def get(self):
             '''
@@ -230,7 +230,7 @@ def create_app():
 
 
 
-    @api.route('/testapi/dummy/results')
+    @api.route('/api/test/dummy/results')
     class DummyApiPostResults(Resource):
         def post(self):
             '''
@@ -287,7 +287,7 @@ def create_app():
     #         """
     #         return make_response(scanning_result.get_scan_results_vulnerable(request.args.get('plugin_name')))
     
-    @api.route('/results')
+    @api.route('/api/results')
     class ResultResource(Resource):
         @api.doc(params={
             'function': 'Filter results by function',
@@ -391,7 +391,7 @@ def create_app():
                 return make_response(jsonify({'error': str(e)}), 500)
 
 
-    @api.route('/results/<int:result_id>')
+    @api.route('/api/results/<int:result_id>')
     class UpdateResultResource(Resource):
         @api.doc(description='Update is_correct for a result by ID')
         @api.expect(api.model('UpdateResultInput', {
@@ -441,7 +441,7 @@ def create_app():
     #         return make_response(manage_dataset.search_with_function_name(request.args.get('function_name')))
 
     # 데이터셋 목록 및 생성을 다루는 리소스
-    @api.route('/datasets')
+    @api.route('/api/datasets')
     class DatasetResource(Resource):
         dataset_input = api.model('DatasetInput', {
             'plugin_name': fields.String(required=True, description='Plugin name'),
@@ -510,7 +510,7 @@ def create_app():
 
             return make_response(jsonify({'dataset': dataset_dict}), 201)  # 201 Created 상태 코드
     
-    @api.route('/llms')
+    @api.route('/api/llms')
     class api_model_list(Resource):
         def get(self):
             '''
@@ -519,7 +519,7 @@ def create_app():
             return make_response(learning_process.model_list(), 200)
         
     
-    @api.route('/finetune')
+    @api.route('/api/finetune')
     class api_finetune(Resource):
         def get(self):
             '''
