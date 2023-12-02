@@ -1,5 +1,6 @@
 import glob
 import shutil
+import datetime
 from collections import OrderedDict
 
 from flask import Flask
@@ -29,6 +30,14 @@ def delete_all_files_in_directory(directory_path):
             shutil.rmtree(file_path)
 
 
+def check_duplicate_plugin_name(plugin_name: str) -> bool:
+    existing_plugin = Plugin.query.filter_by(plugin_name=plugin_name).first()
+    if existing_plugin:
+        return True
+    else:
+        return False
+
+
 def detect_file_upload(path: str) -> list[str]:
     # PHP 코드에서 함수 추출
     function_paths: list[str] = parsing.extract_function(path)
@@ -48,7 +57,9 @@ def scan(file_path: str, function_path: str, is_deep: bool) -> json:
     variables_path = parsing.extract_external_variables(file_path, function_paths)  # 변수 복원
 
     if is_deep:  # deep scan
-        _, filename = os.path.split(file_path)[:-4]
+        file_directory, filename = os.path.split(file_path)
+        filename: str = filename[:-4] if filename.endswith('.php') else filename
+
         function_calls: list[str] = parsing.extract_function_calls(function_path)  # 함수 호출 추출
         function_paths += (parsing.extract_specific_function(filename, function_calls))  # 호출한 함수 경로 추출
         abs_function_paths: list[str] = [os.path.abspath(path) for path in function_paths]
@@ -70,6 +81,7 @@ def save_result_to_db(file_path: str, function_path: str, output: json) -> None:
     if result.get('vuln') is not None:  # 스캔 결과 JSON에서 vuln이라는 키가 있으면
         with open(function_path, 'r', encoding='utf-8') as file:
             code: str = file.read()  # 스캔 코드를 읽어 code에 저장
+            code = code.replace("\n", "\\n").replace("\t", "\\t").replace("    ", "\\t").replace("'", "\\'").replace('"', '\\"').replace("\\", "\\\\")
 
         _, function = os.path.split(function_path)
         is_vulnerable: bool = result.get('vuln')
@@ -84,11 +96,10 @@ def save_result_to_db(file_path: str, function_path: str, output: json) -> None:
         db.session.commit()
 
 
-def deep_scan_wordpress(plugin_path: str) -> None:
+def deep_scan_wordpress(plugin_path: str, plugin_name: str) -> None:
     # Deep Scan을 수행하는 함수
-    _, plugin_name = os.path.split(plugin_path)
-    # new_file = File(plugin_name=plugin_name, plugin_path=plugin_path)
-    # db.session.add(new_file)
+    new_file = File(plugin_name=plugin_name, file_path=plugin_path)
+    db.session.add(new_file)
 
     # PHP 파일 경로 추출
     php_file_paths: list[str] = file_utils.extract_php_file_paths(plugin_path)
@@ -100,12 +111,11 @@ def deep_scan_wordpress(plugin_path: str) -> None:
             result: json = scan(path, function_path, True)
             save_result_to_db(path, function_path, result)  # 스캐닝 결과를 DB에 저장
 
-    delete_all_files_in_directory("php/")  # 스캔 과정 중에 사용하는 디렉터리 비우기
+    delete_all_files_in_directory("services/php/")  # 스캔 과정 중에 사용하는 디렉터리 비우기
 
 
-def scan_wordpress(plugin_path: str) -> None:
+def scan_wordpress(plugin_path: str, plugin_name: str) -> None:
     # 일반 스캐닝을 진행하는 함수
-    _, plugin_name = os.path.split(plugin_path)
     new_file = File(plugin_name=plugin_name, file_path=plugin_path)
     db.session.add(new_file)
 
@@ -118,11 +128,23 @@ def scan_wordpress(plugin_path: str) -> None:
             result: json = scan(path, function_path, False)  # 취약점 스캐닝 진행
             save_result_to_db(path, function_path, result)  # 스캐닝 결과를 DB에 저장
 
-    delete_all_files_in_directory("php/")  # 스캔 과정 중에 사용하는 디렉터리 비우기
+    delete_all_files_in_directory("services/php/")  # 스캔 과정 중에 사용하는 디렉터리 비우기
 
 
 def main(plugin_path: str, deep_scan: bool) -> None:
+    php_directory = os.path.join(os.path.dirname(__file__), '..', 'php')
+
+    if not os.path.exists(php_directory):
+        os.makedirs(php_directory)
+
     _, plugin_name = os.path.split(plugin_path)
+    is_duplicate = check_duplicate_plugin_name(plugin_name)  # 중복 체크 함수 호출
+
+    if is_duplicate:
+        # 현재 시간을 'YYYY-MM-DD-HH:MM' 형식으로 가져옴
+        current_time = datetime.datetime.now().strftime("%Y-%m-%d-%H:%M")
+        plugin_name = f"{plugin_name}_{current_time}"
+
     new_scanning = Scanning(plugin_name=plugin_name)
     db.session.add(new_scanning)
 
@@ -130,9 +152,9 @@ def main(plugin_path: str, deep_scan: bool) -> None:
     db.session.add(new_plugin)
 
     if deep_scan:
-        deep_scan_wordpress(plugin_path)
+        deep_scan_wordpress(plugin_path, plugin_name)
     else:
-        scan_wordpress(plugin_path)
+        scan_wordpress(plugin_path, plugin_name)
 
     db.session.commit()
 

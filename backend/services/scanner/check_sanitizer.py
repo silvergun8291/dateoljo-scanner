@@ -23,14 +23,12 @@ def get_token_length(question: str) -> int:
 
 
 def delete_file_upload_and_variable(files_to_delete: list[str]) -> None:
-    directory: str = 'php/'
 
     for file in files_to_delete:
-        file_path = os.path.join(directory, file)
-        if os.path.exists(file_path):
-            os.remove(file_path)
+        if os.path.exists(file):
+            os.remove(file)
         else:
-            print("Failed to delete " + file_path)
+            print("Failed to delete " + file)
 
 
 def check_sanitizer_in_file_upload(function_paths: list[str], variables_path: str) -> json:
