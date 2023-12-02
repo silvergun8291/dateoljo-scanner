@@ -6,7 +6,7 @@ def extract_function(file_path: str) -> list[str]:
     p = subprocess.run(['php', 'services/php_parser/parsing.php', file_path, 'extractFunctions'], stdout=subprocess.PIPE)
 
     if p.returncode != 0:
-        print(f'Error: {p.stderr}')
+        print(f'Error(extract_function): {p.stderr}')
         return []
 
     directory: str = p.stdout.decode('utf-8')
@@ -25,7 +25,7 @@ def extract_function_calls(function_path: str) -> list[str]:
     p = subprocess.run(['php', 'services/php_parser/parsing.php', function_path, 'extractFunctionCalls'], stdout=subprocess.PIPE)
 
     if p.returncode != 0:
-        print(f'Error: {p.stderr}')
+        print(f'Error(extract_function_calls): {p.stderr}')
         return []
 
     filename: str = p.stdout.decode('utf-8')
@@ -61,7 +61,7 @@ def extract_external_variables(file_path: str, function_paths: list[str]) -> str
             p = subprocess.run(['php', 'services/php_parser/parsing.php', file_path, 'extractExternalVariables', function_name], stdout=subprocess.PIPE)
 
             if p.returncode != 0:
-                print(f'Error: {p.stderr}')
+                print(f'Error(extract_external_variables): {p.stderr}')
                 return ""
 
             filename: str = p.stdout.decode('utf-8')

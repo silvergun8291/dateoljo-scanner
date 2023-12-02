@@ -260,3 +260,5 @@ services/scanning_report/__pycache__/
 services/utils/__pycache__
 services/result/__pycache__
 instance/scanner.db
+
+!services/php/*.gitkeep
