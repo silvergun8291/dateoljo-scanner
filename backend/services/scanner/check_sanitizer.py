@@ -75,4 +75,3 @@ def test(function_paths: list[str], variables_path: str) -> str:
 
 if __name__ == "__main__":
     delete_file_upload_and_variable()
-

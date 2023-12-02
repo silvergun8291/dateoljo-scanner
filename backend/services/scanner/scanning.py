@@ -98,13 +98,14 @@ def save_result_to_db(file_path: str, function_path: str, output: json) -> None:
 
 def deep_scan_wordpress(plugin_path: str, plugin_name: str) -> None:
     # Deep Scan을 수행하는 함수
-    new_file = File(plugin_name=plugin_name, file_path=plugin_path)
-    db.session.add(new_file)
 
     # PHP 파일 경로 추출
     php_file_paths: list[str] = file_utils.extract_php_file_paths(plugin_path)
 
     for path in php_file_paths:
+        new_file = File(plugin_name=plugin_name, file_path=path)
+        db.session.add(new_file)
+
         upload_function_paths: list[str] = detect_file_upload(path)  # 파일 업로드 함수 추출
 
         for function_path in upload_function_paths:  # 취약점 스캐닝 진행
@@ -116,12 +117,13 @@ def deep_scan_wordpress(plugin_path: str, plugin_name: str) -> None:
 
 def scan_wordpress(plugin_path: str, plugin_name: str) -> None:
     # 일반 스캐닝을 진행하는 함수
-    new_file = File(plugin_name=plugin_name, file_path=plugin_path)
-    db.session.add(new_file)
 
     php_file_paths: list[str] = file_utils.extract_php_file_paths(plugin_path)
 
     for path in php_file_paths:
+        new_file = File(plugin_name=plugin_name, file_path=path)
+        db.session.add(new_file)
+
         upload_function_paths: list[str] = detect_file_upload(path)  # 파일 업로드 함수 추출
 
         for function_path in upload_function_paths:
@@ -142,7 +144,7 @@ def main(plugin_path: str, deep_scan: bool) -> None:
 
     if is_duplicate:
         # 현재 시간을 'YYYY-MM-DD-HH:MM' 형식으로 가져옴
-        current_time = datetime.datetime.now().strftime("%Y-%m-%d-%H:%M")
+        current_time = datetime.datetime.now().strftime("%Y-%m-%d-%H:%M:%S")
         plugin_name = f"{plugin_name}_{current_time}"
 
     new_scanning = Scanning(plugin_name=plugin_name)
