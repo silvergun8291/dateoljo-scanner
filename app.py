@@ -295,10 +295,10 @@ def create_app():
             'sort_by_function': 'Sort results by function (asc or desc)',
             'sort_by_file_path': 'Sort results by file_path (asc or desc)',
             'sort_by_created_at': 'Sort results by created_at (asc or desc)',
-            'is_vulnerable': 'Filter results by vulnerability status (True or False)',
+            'is_vulnerable': {'description': 'Filter results by vulnerability status (True or False)', 'type': 'boolean'},
             'sort_by_vulnerability': 'Sort results by vulnerability (asc or desc)',
             'sort_by_impact': 'Sort results by impact (asc or desc)',
-            'page': 'Specify whether to show "results" or "storage" data'
+            'recent': {'description': 'Whether to load only recent scanning data', 'type': 'boolean'}
         })
         def get(self):
             # 파라미터 설정
@@ -311,10 +311,10 @@ def create_app():
             parser.add_argument('is_vulnerable', type=bool, help='Filter results by vulnerability status (True or False)')
             parser.add_argument('sort_by_vulnerability', type=str, help='Sort results by vulnerability (asc or desc)')
             parser.add_argument('sort_by_impact', type=str, help='Sort results by impact (asc or desc)')  # Added sort_by_impact
-            parser.add_argument('page', type=str, help='Specify whether to show "results" or "storage" data')
+            parser.add_argument('recent', type=bool, help='Whether to load only recent scanning data')
             args = parser.parse_args()
 
-            if args['page'] == 'storage':
+            if args['recent']:
                 # 최근 데이터만 반환
                 query = Result.query.order_by(Result.created_at.desc()).limit(1)
             else:
