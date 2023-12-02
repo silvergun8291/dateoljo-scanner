@@ -390,9 +390,10 @@ def create_app():
 
     @api.route('/api/results/<int:result_id>')
     class UpdateResultResource(Resource):
-        @api.doc(description='Update is_correct for a result by ID')
+        @api.doc(description='Update is_correct and false_positive_reason for a result by ID')
         @api.expect(api.model('UpdateResultInput', {
-            'is_correct': fields.Boolean(description='Updated correct status')
+            'is_correct': fields.Boolean(description='Updated correct status'),
+            'false_positive_reason': fields.String(description='Reason for false positive (if is_correct is false)')
         }))
         def put(self, result_id):
             # 파라미터 설정
@@ -404,6 +405,10 @@ def create_app():
             if result:
                 # is_correct 갱신
                 result.is_correct = args.get('is_correct')
+
+                if not result.is_correct:
+                    # is_correct가 false일 때만 false_positive_reason 갱신
+                    result.false_positive_reason = args.get('false_positive_reason')
 
                 # 데이터베이스에 반영
                 db.session.commit()
@@ -420,6 +425,7 @@ def create_app():
                     'impact': result.impact,
                     'further_learning': result.further_learning,
                     'is_correct': result.is_correct,
+                    'false_positive_reason': result.false_positive_reason,
                     'created_at': result.created_at.strftime('%Y-%m-%dT%H:%M:%S')  # Format datetime as string
                 }
 
