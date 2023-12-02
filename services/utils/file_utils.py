@@ -5,7 +5,7 @@ import os
 def extract_php_file_paths(path: str) -> list[str]:
     php_file_paths: list[str] = []
 
-    exclude_patterns = ['*lib*', '*vendor*', '*snapshot*', '*node_modules*', '*dist*', '*build*', '.*', '*__MACOSX*', '*__pycache__*', '*assets*', '*css*', '*js*', '*img*', '*fonts*']
+    exclude_patterns = ['*lib*', '*vendor*', '*snapshot*', '*node_modules*', '*dist*', '*build*', '.*', '*__MACOSX*', '*__pycache__*', '*assets*', '*css*', '*js*', '*img*', '*fonts*', '*template*']
     for root, dirs, files in os.walk(path):
         dirs[:] = [d for d in dirs if not any(fnmatch.fnmatch(d, pattern) for pattern in exclude_patterns)]
         for file in files:

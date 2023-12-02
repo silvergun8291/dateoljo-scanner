@@ -37,8 +37,8 @@ class Plugin(db.Model):
 
 
 class File(db.Model):
-    plugin_name = db.Column(db.String, db.ForeignKey('plugin.plugin_name'), primary_key=True)
-    file_path = db.Column(db.String)
+    plugin_name = db.Column(db.String, db.ForeignKey('plugin.plugin_name'))
+    file_path = db.Column(db.String, primary_key=True)
 
     def to_dict(self):
         return {c.name: getattr(self, c.name) for c in self.__table__.columns}

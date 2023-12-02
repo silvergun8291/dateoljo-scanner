@@ -3,10 +3,15 @@ function saveSettings() {
     const api_key = document.getElementById('api_key');
     const llm_model = document.getElementById('select_model');
     const save_report = document.getElementById('save_report');
-    const on = document.getElementById('on');
+    const on = document.getElementById('0');
     let further_learning;
 
-    further_learning = !!on;
+    if (on.classList.contains('active')) {
+        further_learning = true;
+    }
+    else {
+        further_learning = false;
+    }
 
     const data = {
         api_key: api_key.value,
@@ -31,4 +36,14 @@ function saveSettings() {
         });
 
     location.reload();
+}
+
+function hideLearning() {
+    fetch('http://localhost:5000/api/settings')
+    .then(response => response.json())
+    .then(data => {
+        if (!data.further_learning) {
+            document.getElementById('sidebar-learning').style.display = 'none';
+        }
+    });
 }

@@ -1,13 +1,28 @@
-function saveSettings() {
-    const url = "http://127.0.0.1:5000/vul-scans";
-    plugin_path_input = document.getElementById('plugin_path_input')
-    plugin_path = plugin_path_input.value
+function scan() {
+    // 로딩 애니메이션 보여주기
+    const loading = document.getElementById('loading');
+    loading.style.display = 'block';
+
+    // 스캔 버튼 비활성화
+    const scanBtn = document.getElementById('scan-btn');
+    scanBtn.disabled = true;
+
+    const url = "http://127.0.0.1:5000/api/vul-scan";
+    const plugin_path_input = document.getElementById('plugin-path-input')
+    const plugin_path = plugin_path_input.value;
+    const on = document.getElementById('0');
+    let deep_scan;
+
+    if (on.classList.contains('active')) {
+        deep_scan = true;
+    }
+    else {
+        deep_scan = false;
+    }
 
     const data = {
-        api_key: api_key.value,
-        model: llm_model.textContent,
-        report_storage_location: save_report.value,
-        further_learning: further_learning
+        plugin_path: plugin_path,
+        deep_scan: deep_scan
     };
 
     fetch(url, {
@@ -20,10 +35,23 @@ function saveSettings() {
         .then(response => response.json())
         .then(result => {
             console.log(result);
+
+            // 로딩 애니메이션 숨기기
+            loading.style.display = 'none';
+
+            // 스캔 버튼 활성화
+            scanBtn.disabled = false;
+
+            // 페이지 새로고침
+            location.reload();
         })
         .catch(error => {
             console.error('Error:', error)
-        });
 
-    location.reload();
+            // 로딩 애니메이션 숨기기
+            loading.style.display = 'none';
+
+            // 스캔 버튼 활성화
+            scanBtn.disabled = false;
+        });
 }

@@ -35,6 +35,14 @@ def check_duplicate_plugin_name(plugin_name: str) -> bool:
         return False
 
 
+def check_duplicate_file_path(file_path: str) -> bool:
+    existing_file_path = File.query.filter_by(file_path=file_path).first()
+    if existing_file_path:
+        return True
+    else:
+        return False
+
+
 def detect_file_upload(path: str) -> list[str]:
     # PHP 코드에서 함수 추출
     function_paths: list[str] = parsing.extract_function(path)
@@ -46,26 +54,6 @@ def detect_file_upload(path: str) -> list[str]:
             upload_function_paths.append(function_path)
 
     return upload_function_paths
-
-
-def scan(file_path: str, function_path: str, is_deep: bool) -> json:
-    # 취약점 스캔을 진행하는 함수
-    function_paths: list[str] = [function_path]
-    variables_path = parsing.extract_external_variables(file_path, function_paths)  # 변수 복원
-
-    if is_deep:  # deep scan
-        file_directory, filename = os.path.split(file_path)
-        filename: str = filename[:-4] if filename.endswith('.php') else filename
-
-        function_calls: list[str] = parsing.extract_function_calls(function_path)  # 함수 호출 추출
-        function_paths += (parsing.extract_specific_function(filename, function_calls))  # 호출한 함수 경로 추출
-        abs_function_paths: list[str] = [os.path.abspath(path) for path in function_paths]
-        unique_function_paths: list[str] = list(OrderedDict.fromkeys(abs_function_paths))  # 함수 경로 중복 제거
-        variables_path = parsing.extract_external_variables(file_path, unique_function_paths)  # 변수 복원
-
-    result: json = check_sanitizer_in_file_upload(function_paths, variables_path)  # 취약점 스캐닝 진행
-
-    return result
 
 
 def save_result_to_db(file_path: str, function_path: str, output: json) -> None:
@@ -93,6 +81,26 @@ def save_result_to_db(file_path: str, function_path: str, output: json) -> None:
         db.session.commit()
 
 
+def scan(file_path: str, function_path: str, is_deep: bool) -> json:
+    # 취약점 스캔을 진행하는 함수
+    function_paths: list[str] = [function_path]
+    variables_path = parsing.extract_external_variables(file_path, function_paths)  # 변수 복원
+
+    if is_deep:  # deep scan
+        file_directory, filename = os.path.split(file_path)
+        filename: str = filename[:-4] if filename.endswith('.php') else filename
+
+        function_calls: list[str] = parsing.extract_function_calls(function_path)  # 함수 호출 추출
+        function_paths += (parsing.extract_specific_function(filename, function_calls))  # 호출한 함수 경로 추출
+        abs_function_paths: list[str] = [os.path.abspath(path) for path in function_paths]
+        unique_function_paths: list[str] = list(OrderedDict.fromkeys(abs_function_paths))  # 함수 경로 중복 제거
+        variables_path = parsing.extract_external_variables(file_path, unique_function_paths)  # 변수 복원
+
+    result: json = check_sanitizer_in_file_upload(function_paths, variables_path)  # 취약점 스캐닝 진행
+
+    return result
+
+
 def deep_scan_wordpress(plugin_path: str, plugin_name: str) -> None:
     # Deep Scan을 수행하는 함수
 
@@ -100,8 +108,17 @@ def deep_scan_wordpress(plugin_path: str, plugin_name: str) -> None:
     php_file_paths: list[str] = file_utils.extract_php_file_paths(plugin_path)
 
     for path in php_file_paths:
-        new_file = File(plugin_name=plugin_name, file_path=path)
-        db.session.add(new_file)
+        is_duplicate: bool = check_duplicate_file_path(path)
+
+        if is_duplicate:
+            current_time: str = datetime.datetime.now().strftime("%Y-%m-%d-%H:%M:%S")
+            file_path: str = f"{path}_{current_time}"
+
+            new_file = File(plugin_name=plugin_name, file_path=file_path)
+            db.session.add(new_file)
+        else:
+            new_file = File(plugin_name=plugin_name, file_path=path)
+            db.session.add(new_file)
 
         upload_function_paths: list[str] = detect_file_upload(path)  # 파일 업로드 함수 추출
 
@@ -118,8 +135,17 @@ def scan_wordpress(plugin_path: str, plugin_name: str) -> None:
     php_file_paths: list[str] = file_utils.extract_php_file_paths(plugin_path)
 
     for path in php_file_paths:
-        new_file = File(plugin_name=plugin_name, file_path=path)
-        db.session.add(new_file)
+        is_duplicate: bool = check_duplicate_file_path(path)
+
+        if is_duplicate:
+            current_time: str = datetime.datetime.now().strftime("%Y-%m-%d-%H:%M:%S")
+            file_path: str = f"{path}_{current_time}"
+
+            new_file = File(plugin_name=plugin_name, file_path=file_path)
+            db.session.add(new_file)
+        else:
+            new_file = File(plugin_name=plugin_name, file_path=path)
+            db.session.add(new_file)
 
         upload_function_paths: list[str] = detect_file_upload(path)  # 파일 업로드 함수 추출
 
@@ -137,12 +163,12 @@ def main(plugin_path: str, deep_scan: bool) -> None:
         os.makedirs(php_directory)
 
     _, plugin_name = os.path.split(plugin_path)
-    is_duplicate = check_duplicate_plugin_name(plugin_name)  # 중복 체크 함수 호출
+    is_duplicate: bool = check_duplicate_plugin_name(plugin_name)  # 중복 체크 함수 호출
 
     if is_duplicate:
         # 현재 시간을 'YYYY-MM-DD-HH:MM' 형식으로 가져옴
-        current_time = datetime.datetime.now().strftime("%Y-%m-%d-%H:%M:%S")
-        plugin_name = f"{plugin_name}_{current_time}"
+        current_time: str = datetime.datetime.now().strftime("%Y-%m-%d-%H:%M:%S")
+        plugin_name: str = f"{plugin_name}_{current_time}"
 
     new_scanning = Scanning(plugin_name=plugin_name)
     db.session.add(new_scanning)

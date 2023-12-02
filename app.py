@@ -149,19 +149,19 @@ def create_app():
                 existing_setting = new_setting  # 새로 생성된 레코드를 existing_setting에 할당
 
             # API Key이 전달되면 업데이트
-            if 'api_key' in data:
+            if 'api_key' in data and data['api_key']:
                 existing_setting.api_key = data['api_key']
 
             # 모델명이 전달되면 업데이트
-            if 'model' in data:
+            if 'model' in data and data['model']:
                 existing_setting.model = data['model']
 
             # 보고서 저장 위치가 전달되면 업데이트
-            if 'report_storage_location' in data:
+            if 'report_storage_location' in data and data['report_storage_location']:
                 existing_setting.report_storage_location = data['report_storage_location']
 
             # 추가 학습 기능이 전달되면 업데이트
-            if 'further_learning' in data:
+            if 'further_learning' in data and data['further_learning']:
                 existing_setting.further_learning = data['further_learning']
 
             try:
