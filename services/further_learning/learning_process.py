@@ -1,5 +1,7 @@
 import os
+
 import openai
+from dotenv import load_dotenv
 
 # result = openai.FineTuningJob.create(
 #   training_file="file-qtBwlnsRadO9gRiIb82b5AtI", 

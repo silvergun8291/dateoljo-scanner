@@ -505,7 +505,7 @@ def create_app():
             }
 
             return make_response(jsonify({'dataset': dataset_dict}), 201)  # 201 Created 상태 코드
-
+    
     @api.route('/api/llms')
     class api_model_list(Resource):
         def get(self):
@@ -513,7 +513,8 @@ def create_app():
             사용 가능한 OpenAI 모델 리스트 로드
             '''
             return make_response(learning_process.model_list(), 200)
-
+        
+    
     @api.route('/api/finetune')
     class api_finetune(Resource):
         def get(self):
@@ -521,12 +522,13 @@ def create_app():
             Finetune 진행 상황 / 결과 확인
             '''
             return make_response(learning_process.finetune_progress())
-
         def post(self):
             '''
             Finetune 실행
             '''
             return make_response(learning_process.finetune())
+        
+    
 
     return app
 
