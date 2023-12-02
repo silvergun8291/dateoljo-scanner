@@ -2,6 +2,8 @@ from flask import Flask, jsonify, request, make_response
 from flask_sqlalchemy import SQLAlchemy
 from services.scanner import scanning
 from sqlalchemy.exc import IntegrityError
+from flask_cors import CORS
+
 import subprocess
 import json
 from datetime import datetime
@@ -47,6 +49,7 @@ def create_app():
     from services.further_learning import manage_dataset
     from services.further_learning import learning_process
     app = Flask(__name__)
+    CORS(app)
     
     # Your app configuration goes here
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///scanner.db'

@@ -3,14 +3,13 @@ import subprocess
 
 
 def extract_function(file_path: str) -> list[str]:
-    p = subprocess.run(['php', 'services/php_parser/parsing.php', file_path, 'extractFunctions'], stdout=subprocess.PIPE,
-                       text=True)
+    p = subprocess.run(['php', 'services/php_parser/parsing.php', file_path, 'extractFunctions'], stdout=subprocess.PIPE)
 
     if p.returncode != 0:
         print(f'Error: {p.stderr}')
         return []
 
-    directory: str = p.stdout
+    directory: str = p.stdout.decode('utf-8')
     function_paths: list[str] = []
 
     for filename in os.listdir(directory):
@@ -23,14 +22,13 @@ def extract_function(file_path: str) -> list[str]:
 
 
 def extract_function_calls(function_path: str) -> list[str]:
-    p = subprocess.run(['php', 'php_parser/parsing.php', function_path, 'extractFunctionCalls'], stdout=subprocess.PIPE,
-                       text=True)
+    p = subprocess.run(['php', 'php_parser/parsing.php', function_path, 'extractFunctionCalls'], stdout=subprocess.PIPE)
 
     if p.returncode != 0:
         print(f'Error: {p.stderr}')
         return []
 
-    filename: str = p.stdout
+    filename: str = p.stdout.decode('utf-8')
     function_calls: list[str] = []
 
     if os.path.exists(filename):
@@ -60,14 +58,13 @@ def extract_external_variables(file_path: str, function_paths: list[str]) -> str
         for path in function_paths:
             function_name = os.path.basename(path)[:-4]
 
-            p = subprocess.run(['php', 'services/php_parser/parsing.php', file_path, 'extractExternalVariables', function_name], stdout=subprocess.PIPE,
-                               text=True)
+            p = subprocess.run(['php', 'services/php_parser/parsing.php', file_path, 'extractExternalVariables', function_name], stdout=subprocess.PIPE)
 
             if p.returncode != 0:
                 print(f'Error: {p.stderr}')
                 return ""
 
-            filename: str = p.stdout
+            filename: str = p.stdout.decode('utf-8')
 
             if os.path.exists(filename):
                 with open(filename, 'r', encoding='utf-8') as f:
