@@ -6,7 +6,7 @@ import subprocess
 import json
 from datetime import datetime
 
-from flask_restx import Api, Resource, fields, reqparse
+from flask_restx import Api, Resource, fields, reqparse, Namespace
 
 db = SQLAlchemy()
 from models import *
@@ -84,7 +84,7 @@ def create_app():
             deep_scan: bool = data.get('deep_scan')
             result = scanning.main(plugin_path, deep_scan)
             # print(result)
-            return "Scanning"
+            return make_response(jsonify(result))
     
     @api.route('/settings')
     class api_settings(Resource):
@@ -272,7 +272,8 @@ def create_app():
             'sort_by_created_at': 'Sort results by created_at (asc or desc)',
             'is_vulnerable': 'Filter results by vulnerability status (True or False)',
             'sort_by_vulnerability': 'Sort results by vulnerability (asc or desc)',
-            'sort_by_impact': 'Sort results by impact (asc or desc)'  # Added sort_by_impact parameter
+            'sort_by_impact': 'Sort results by impact (asc or desc)',
+            'page': 'Specify whether to show "results" or "storage" data'
         })
         def get(self):
             # 파라미터 설정
@@ -285,42 +286,47 @@ def create_app():
             parser.add_argument('is_vulnerable', type=bool, help='Filter results by vulnerability status (True or False)')
             parser.add_argument('sort_by_vulnerability', type=str, help='Sort results by vulnerability (asc or desc)')
             parser.add_argument('sort_by_impact', type=str, help='Sort results by impact (asc or desc)')  # Added sort_by_impact
+            parser.add_argument('page', type=str, help='Specify whether to show "results" or "storage" data')
             args = parser.parse_args()
 
-            # 검색 조건 설정
-            query = Result.query
-            if args['function']:
-                query = query.filter(Result.function == args['function'])
-            if args['file_path']:
-                query = query.filter(Result.file_path == args['file_path'])
-            if args['is_vulnerable'] is not None:
-                query = query.filter(Result.is_vulnerable == args['is_vulnerable'])
+            if args['page'] == 'storage':
+                # 최근 데이터만 반환
+                query = Result.query.order_by(Result.created_at.desc()).limit(1)
+            else:
+                # 검색 조건 설정
+                query = Result.query
+                if args['function']:
+                    query = query.filter(Result.function == args['function'])
+                if args['file_path']:
+                    query = query.filter(Result.file_path == args['file_path'])
+                if args['is_vulnerable'] is not None:
+                    query = query.filter(Result.is_vulnerable == args['is_vulnerable'])
 
-            # 정렬 조건 설정
-            if args['sort_by_function'] == 'asc':
-                query = query.order_by(Result.function.asc())
-            elif args['sort_by_function'] == 'desc':
-                query = query.order_by(Result.function.desc())
+                # 정렬 조건 설정
+                if args['sort_by_function'] == 'asc':
+                    query = query.order_by(Result.function.asc())
+                elif args['sort_by_function'] == 'desc':
+                    query = query.order_by(Result.function.desc())
 
-            if args['sort_by_file_path'] == 'asc':
-                query = query.order_by(Result.file_path.asc())
-            elif args['sort_by_file_path'] == 'desc':
-                query = query.order_by(Result.file_path.desc())
+                if args['sort_by_file_path'] == 'asc':
+                    query = query.order_by(Result.file_path.asc())
+                elif args['sort_by_file_path'] == 'desc':
+                    query = query.order_by(Result.file_path.desc())
 
-            if args['sort_by_created_at'] == 'asc':
-                query = query.order_by(Result.created_at.asc())
-            elif args['sort_by_created_at'] == 'desc':
-                query = query.order_by(Result.created_at.desc())
+                if args['sort_by_created_at'] == 'asc':
+                    query = query.order_by(Result.created_at.asc())
+                elif args['sort_by_created_at'] == 'desc':
+                    query = query.order_by(Result.created_at.desc())
 
-            if args['sort_by_vulnerability'] == 'asc':
-                query = query.order_by(Result.vulnerability.asc())
-            elif args['sort_by_vulnerability'] == 'desc':
-                query = query.order_by(Result.vulnerability.desc())
+                if args['sort_by_vulnerability'] == 'asc':
+                    query = query.order_by(Result.vulnerability.asc())
+                elif args['sort_by_vulnerability'] == 'desc':
+                    query = query.order_by(Result.vulnerability.desc())
 
-            if args['sort_by_impact'] == 'asc':
-                query = query.order_by(Result.impact.asc())
-            elif args['sort_by_impact'] == 'desc':
-                query = query.order_by(Result.impact.desc())  # Added sorting by impact
+                if args['sort_by_impact'] == 'asc':
+                    query = query.order_by(Result.impact.asc())
+                elif args['sort_by_impact'] == 'desc':
+                    query = query.order_by(Result.impact.desc())  # Added sorting by impact
 
             # 결과를 JSON 형태로 반환
             result_list = []
