@@ -1,14 +1,17 @@
-import subprocess
-
-from flask import jsonify, request, make_response, render_template, Flask
-from flask_cors import CORS
-from flask_restx import Api, Resource, fields, reqparse
+from flask import Flask, jsonify, request, make_response, render_template
 from flask_sqlalchemy import SQLAlchemy
+from services.scanner import scanning
 from sqlalchemy.exc import IntegrityError
+from flask_cors import CORS
+
+import subprocess
+import json
+from datetime import datetime
+
+from flask_restx import Api, Resource, fields, reqparse, Namespace
 
 db = SQLAlchemy()
 from models import *
-
 
 def check_php_installation():
     try:
@@ -32,69 +35,73 @@ def check_php_installation():
         exit(1)
 
 
+
+
+
+
+
+
+
+
+
 def create_app():
+    from services.result import scanning_result
+    from services.further_learning import manage_dataset
     from services.further_learning import learning_process
+    import openai
     app = Flask(__name__)
     CORS(app)
-
+    
     # Your app configuration goes here
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///scanner.db'
 
     # Initialize SQLAlchemy with your Flask app
     db.init_app(app)
-
+    
     # The rest of your app setup goes here
     with app.app_context():
         db.create_all()
-
+        
     api = Api(app, version='1.0', title='Dateoljo Scanner API', description='php Vulnerability Scanner API', doc="/")
 
     apiModel_settings = api.model('설정 저장 API 모델', {
-        'api_key': fields.String(description='API 키'),
-        'model': fields.String(description='LLM 이름'),
-        'report_storage_location': fields.String(description='보고서 저장 위치'),
-        'further_learning': fields.Boolean(description='추가 학습 기능 켜기/끄기')
+    'api_key': fields.String(description='API 키'),
+    'model': fields.String(description='LLM 이름'),
+    'report_storage_location': fields.String(description='보고서 저장 위치'),
+    'further_learning': fields.Boolean(description='추가 학습 기능 켜기/끄기')
     })
 
     apiModel_scanning = api.model('스캐닝 요청 API 모델', {
-        'plugin_path': fields.String(required=True, description='Scanning path'),
-        'deep_scan': fields.Boolean(required=True, description='Deep Scanning, True or False')
-    })
-
-    @app.route('/dashboard')
+    'plugin_path': fields.String(required=True, description='Scanning path'),
+    'deep_scan': fields.Boolean(required=True, description='Deep Scanning, True or False')
+})
+    @app.route('/dashboard.html')
     def web_dashboard():
         return render_template('dashboard.html')
-
-    @app.route('/learning')
+    @app.route('/learning.html')
     def web_learning():
         return render_template('learning.html')
-
-    @app.route('/result')
+    @app.route('/result.html')
     def web_results():
         return render_template('result.html')
-
-    @app.route('/code')
+    @app.route('/code.html')
     def web_code():
         return render_template('code.html')
-
-    @app.route('/scanning')
+    @app.route('/scanning.html')
     def web_scanning():
         return render_template('scanning.html')
-
-    @app.route('/settings')
+    @app.route('/settings.html')
     def web_settings():
         return render_template('settings.html')
-
-    @app.route('/storage')
+    @app.route('/storage.html')
     def web_storage():
         return render_template('storage.html')
+    
 
     @api.route('/api/vul-scans')
     class api_scanning(Resource):
         @api.expect(apiModel_scanning)
         def post(self):
-            from services.scanner import scanning
-
             '''
             스캐닝 실행
             '''
@@ -104,7 +111,7 @@ def create_app():
             result = scanning.main(plugin_path, deep_scan)
             # print(result)
             return make_response(jsonify(result))
-
+    
     @api.route('/api/settings')
     class api_settings(Resource):
         def get(self):
@@ -128,13 +135,13 @@ def create_app():
             }
 
             return make_response(jsonify(settings_data), 200)
-
+        
         @api.expect(apiModel_settings)
         def post(self):
             '''
             설정값 저장
             '''
-
+            
             data = request.get_json()
 
             # 확인하려는 ID
@@ -174,7 +181,8 @@ def create_app():
     # @api.route('/api/save_settings', methods=['POST'])
     # class apiSettings(Resource):
     #     @api.marshal_with(settings_model, envelope='resource')
-
+        
+        
     # @api.route('/php_check')
     # class api_php_check(Resource):
     #     def get(self):
@@ -184,14 +192,15 @@ def create_app():
     #         try:
     #             # PHP 스크립트 실행
     #             subprocess.run(['php', '-r', 'echo "PHP is installed and running";'], check=True)
-
+                
     #             # PHP가 정상적으로 실행되었다면 해당 메시지를 JSON 형태로 반환
     #             return make_response(jsonify({'php_installed': True, 'message': 'PHP is installed and running'}), 200)
-
+            
     #         except:
     #             # PHP 스크립트 실행 중 에러가 발생하면 PHP가 설치되지 않았다고 판단
     #             return make_response(jsonify({'php_installed': False, 'message': 'PHP is not installed'}), 200)
-
+            
+        
     # @api.route('/results')
     # class api_results(Resource):
     #     def get(self):
@@ -218,6 +227,9 @@ def create_app():
     #             result_list.append(result_data)
 
     #         return make_response(jsonify(result_list), 200)
+        
+
+
 
     @api.route('/api/test/dummy/results')
     class DummyApiPostResults(Resource):
@@ -243,7 +255,7 @@ def create_app():
                 # 더미 데이터를 이용하여 Result 객체 생성 및 추가
                 result = Result(**dummy_data)
                 db.session.add(result)
-
+                
                 # 변경사항을 데이터베이스에 반영
                 db.session.commit()
 
@@ -252,7 +264,10 @@ def create_app():
                 # 예외가 발생하면 롤백하고 오류 응답을 반환
                 db.session.rollback()
                 return {'error': str(e)}, 500
+            
+    
 
+    
     # @api.route('/old/results2')
     # class api_results2(Resource):
     #     @api.doc(params={'plugin_name': 'Name of the plugin', 'order_by': 'Order results by "impact" or "vulnerability" or "None"'})
@@ -263,7 +278,7 @@ def create_app():
     #         abc = scanning_result.get_scan_results(request.args.get('plugin_name'), request.args.get('order_by'))
     #         print(abc)
     #         return make_response(abc)
-
+    
     # @api.route('/old/results3')
     # class api_results3(Resource):
     #     @api.doc(params={'plugin_name': 'Name of the plugin',})
@@ -272,7 +287,7 @@ def create_app():
     #         스캔 결과 로드 3 (취약한 경우만)
     #         """
     #         return make_response(scanning_result.get_scan_results_vulnerable(request.args.get('plugin_name')))
-
+    
     @api.route('/api/results')
     class ResultResource(Resource):
         @api.doc(params={
@@ -281,8 +296,7 @@ def create_app():
             'sort_by_function': 'Sort results by function (asc or desc)',
             'sort_by_file_path': 'Sort results by file_path (asc or desc)',
             'sort_by_created_at': 'Sort results by created_at (asc or desc)',
-            'is_vulnerable': {'description': 'Filter results by vulnerability status (True or False)',
-                              'type': 'boolean'},
+            'is_vulnerable': {'description': 'Filter results by vulnerability status (True or False)', 'type': 'boolean'},
             'sort_by_vulnerability': 'Sort results by vulnerability (asc or desc)',
             'filter_by_vulnerability': 'Filter results by vulnerability',
             'sort_by_impact': 'Sort results by impact (asc or desc)',
@@ -297,10 +311,8 @@ def create_app():
             parser.add_argument('sort_by_file_path', type=str, help='Sort results by file_path (asc or desc)')
             parser.add_argument('sort_by_created_at', type=str, help='Sort results by created_at (asc or desc)')
             parser.add_argument('sort_by_vulnerability', type=str, help='Sort results by vulnerability (asc or desc)')
-            parser.add_argument('is_vulnerable', type=bool,
-                                help='Filter results by vulnerability status (True or False)')
-            parser.add_argument('filter_by_vulnerability', type=str,
-                                help='Filter results by vulnerability')  # Updated parameter name
+            parser.add_argument('is_vulnerable', type=bool, help='Filter results by vulnerability status (True or False)')
+            parser.add_argument('filter_by_vulnerability', type=str, help='Filter results by vulnerability')  # Updated parameter name
             parser.add_argument('sort_by_impact', type=str, help='Sort results by impact (asc or desc)')
             parser.add_argument('recent', type=bool, help='Whether to load only recent scanning data')
             args = parser.parse_args()
@@ -317,13 +329,10 @@ def create_app():
                     query = query.filter(Result.file_path == args['file_path'])
                 if args['is_vulnerable'] is not None:
                     query = query.filter(Result.is_vulnerable == args['is_vulnerable'])
-
+                
                 # Vulnerability로 필터링
                 if args['filter_by_vulnerability']:
-                    query = query.filter(Result.vulnerability == args['filter_by_vulnerability'])
-                
-                # 기본 정렬은 최신 순서
-                query = query.order_by(Result.created_at.desc())
+                    query = query.filter(Result.vulnerability == args['filter_by_vulnerability']) 
 
                 # 정렬 조건 설정
                 if args['sort_by_function'] == 'asc':
@@ -378,7 +387,7 @@ def create_app():
             try:
                 # 모든 결과 삭제
                 Result.query.delete()
-
+                
                 # 변경사항을 데이터베이스에 반영
                 db.session.commit()
 
@@ -387,6 +396,7 @@ def create_app():
                 # 예외가 발생하면 롤백하고 오류 응답을 반환
                 db.session.rollback()
                 return make_response(jsonify({'error': str(e)}), 500)
+
 
     @api.route('/api/results/<int:result_id>')
     class UpdateResultResource(Resource):
@@ -426,7 +436,8 @@ def create_app():
                 return make_response(jsonify({'result': result_dict}), 200)
             else:
                 return make_response(jsonify({'error': f'Result with ID {result_id} not found'}), 404)
-
+        
+        
     # @api.route('/datasets')
     # class api_datasets_search(Resource):
     #     @api.doc(params={'function_name': '검색할 함수명'})
@@ -506,37 +517,86 @@ def create_app():
 
             return make_response(jsonify({'dataset': dataset_dict}), 201)  # 201 Created 상태 코드
     
-    @api.route('/api/llms')
+    @api.route('/api/openai/llms')
     class api_model_list(Resource):
         def get(self):
             '''
             사용 가능한 OpenAI 모델 리스트 로드
             '''
-            return make_response(learning_process.model_list(), 200)
+            settings = Setting.query.first()
+            api_key = settings.api_key
+            openai.api_key = api_key
+            model_list = openai.Model.list()
+            # print(model_list)
+            ids = [item["id"] for item in model_list["data"]]
+            # print(ids)
+            filtered_ids = [model_id for model_id in ids if model_id.startswith("gpt") or model_id.startswith("ft")]
+            print(filtered_ids)
+            return make_response(jsonify(filtered_ids), 200)
         
     
-    @api.route('/api/finetune')
+    @api.route('/api/openai/finetune')
     class api_finetune(Resource):
+        apiModel_finetune = api.model('FinetuneInput', {
+            'model': fields.String(required=True, description='파인튜닝 베이스 모델')
+        })
+        @api.doc(params={'sort_by_created_at': 'Sort datasets by created_at (asc or desc)'})
         def get(self):
             '''
             Finetune 진행 상황 / 결과 확인
             '''
-            return make_response(learning_process.finetune_progress())
+            settings = Setting.query.first()
+            api_key = settings.api_key
+            openai.api_key = api_key
+            return make_response(openai.FineTuningJob.list(limit=10))
+        
+        @api.expect(apiModel_finetune)
         def post(self):
             '''
             Finetune 실행
             '''
-            return make_response(learning_process.finetune())
+            data = request.get_json()
+            llm_model = data.get('model')
+            settings = Setting.query.first()
+            api_key = settings.api_key
+            openai.api_key = api_key
+
+            print(llm_model)
+            file_create = openai.File.create(
+                file=open("./learning/dataset.jsonl", "rb"),
+                purpose="fine-tune"
+            )
+            print(file_create)
+            finetune_job = openai.FineTuningJob.create(
+                training_file=file_create.get("id"), 
+                model="gpt-3.5-turbo-1106",
+                suffix="vulscan"
+            )
+            print(finetune_job)
+            return make_response(jsonify(finetune_job))
         
     
 
     return app
 
-
 if __name__ == '__main__':
     check_php_installation()
     app = create_app()
     app.run(debug=False)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 # @app.route('/api/results')
 # def results():
@@ -563,3 +623,13 @@ if __name__ == '__main__':
 #     except Exception as e:
 #         # 오류가 발생했을 때 예외 처리
 #         return jsonify({'error': str(e)}), 500
+
+
+
+
+
+
+
+
+
+
