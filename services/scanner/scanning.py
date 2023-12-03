@@ -109,11 +109,13 @@ def deep_scan_wordpress(plugin_path: str, plugin_name: str) -> None:
 
     for path in php_file_paths:
         is_duplicate: bool = check_duplicate_file_path(path)
+        file_path: str = ""
 
         if is_duplicate:
             current_time: str = datetime.datetime.now().strftime("%Y-%m-%d-%H:%M:%S")
             file_path: str = f"{path}_{current_time}"
 
+        if file_path != "":
             new_file = File(plugin_name=plugin_name, file_path=file_path)
             db.session.add(new_file)
         else:
@@ -124,7 +126,11 @@ def deep_scan_wordpress(plugin_path: str, plugin_name: str) -> None:
 
         for function_path in upload_function_paths:  # 취약점 스캐닝 진행
             result: json = scan(path, function_path, True)
-            save_result_to_db(path, function_path, result)  # 스캐닝 결과를 DB에 저장
+
+            if file_path != "":
+                save_result_to_db(file_path, function_path, result)  # 스캐닝 결과를 DB에 저장
+            else:
+                save_result_to_db(path, function_path, result)  # 스캐닝 결과를 DB에 저장
 
     delete_all_files_in_directory("services/php/")  # 스캔 과정 중에 사용하는 디렉터리 비우기
 
@@ -136,11 +142,13 @@ def scan_wordpress(plugin_path: str, plugin_name: str) -> None:
 
     for path in php_file_paths:
         is_duplicate: bool = check_duplicate_file_path(path)
+        file_path: str = ""
 
         if is_duplicate:
             current_time: str = datetime.datetime.now().strftime("%Y-%m-%d-%H:%M:%S")
             file_path: str = f"{path}_{current_time}"
 
+        if file_path != "":
             new_file = File(plugin_name=plugin_name, file_path=file_path)
             db.session.add(new_file)
         else:
@@ -151,7 +159,11 @@ def scan_wordpress(plugin_path: str, plugin_name: str) -> None:
 
         for function_path in upload_function_paths:
             result: json = scan(path, function_path, False)  # 취약점 스캐닝 진행
-            save_result_to_db(path, function_path, result)  # 스캐닝 결과를 DB에 저장
+
+            if file_path != "":
+                save_result_to_db(file_path, function_path, result)
+            else:
+                save_result_to_db(path, function_path, result)  # 스캐닝 결과를 DB에 저장
 
     delete_all_files_in_directory("services/php/")  # 스캔 과정 중에 사용하는 디렉터리 비우기
 

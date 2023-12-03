@@ -152,7 +152,7 @@
         <div class="content">
             <div class="row">
                 <div class="col-md-12">
-                    <h2 style="font-weight: 550">Advanced Uploader</h2>
+                    <h2 id="plugin-name" style="font-weight: 550">Advanced Uploader</h2>
                     <div class="d-flex">
                         <div class="dropdown">
                             <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton"
@@ -384,8 +384,6 @@
 <script src="../static/assets/js/plugins/chartjs.min.js"></script>
 <!-- Control Center for Black Dashboard: parallax effects, scripts for the example pages etc -->
 <script src="../static/assets/js/black-dashboard.min.js?v=1.0.0"></script>
-<!-- Black Dashboard DEMO methods, don't include it in your project! -->
-<script src="../static/assets/demo/demo.js"></script>
 <script>
     $(document).ready(function () {
         $().ready(function () {
@@ -514,6 +512,13 @@
                     document.getElementById('sidebar-learning').style.display = 'none';
                 }
             });
+
+        fetch('http://localhost:5000/api/results')
+            .then(response => response.json())
+            .then(data => {
+                let html = "";
+
+            })
     });
 </script>
 </body>
