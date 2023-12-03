@@ -283,7 +283,7 @@ def create_app():
             'sort_by_created_at': 'Sort results by created_at (asc or desc)',
             'is_vulnerable': {'description': 'Filter results by vulnerability status (True or False)', 'type': 'boolean'},
             'sort_by_vulnerability': 'Sort results by vulnerability (asc or desc)',
-            'filter_by_vulnerability': 'Filter results by vulnerability',
+            'vulnerability': 'Filter results by vulnerability',
             'sort_by_impact': 'Sort results by impact (asc or desc)',
             'recent': {'description': 'Whether to load only recent scanning data', 'type': 'boolean'},
             'plugin_name': 'Filter results by plugin_name'
@@ -298,7 +298,7 @@ def create_app():
             parser.add_argument('sort_by_created_at', type=str, help='Sort results by created_at (asc or desc)')
             parser.add_argument('sort_by_vulnerability', type=str, help='Sort results by vulnerability (asc or desc)')
             parser.add_argument('is_vulnerable', type=bool, help='Filter results by vulnerability status (True or False)')
-            parser.add_argument('filter_by_vulnerability', type=str, help='Filter results by vulnerability')
+            parser.add_argument('vulnerability', type=str, help='Filter results by vulnerability')
             parser.add_argument('sort_by_impact', type=str, help='Sort results by impact (asc or desc)')
             parser.add_argument('recent', type=bool, help='Whether to load only recent scanning data')
             parser.add_argument('plugin_name', type=str, help='Filter results by plugin_name')
@@ -321,8 +321,8 @@ def create_app():
                     query = query.filter(Result.file_path.ilike(f"%{args['file_path']}%"))
                 if args['is_vulnerable'] is not None:
                     query = query.filter(Result.is_vulnerable == args['is_vulnerable'])
-                if args['filter_by_vulnerability']:
-                    query = query.filter(Result.vulnerability.ilike(f"%{args['filter_by_vulnerability']}%"))
+                if args['vulnerability']:
+                    query = query.filter(Result.vulnerability.ilike(f"%{args['vulnerability']}%"))
 
                 # 기본 정렬 (최근 순서로)
                 query = query.order_by(Result.created_at.desc())
