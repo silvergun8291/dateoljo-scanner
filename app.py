@@ -281,11 +281,11 @@ def create_app():
             'sort_by_function': 'Sort results by function (asc or desc)',
             'sort_by_file_path': 'Sort results by file_path (asc or desc)',
             'sort_by_created_at': 'Sort results by created_at (asc or desc)',
-            'is_vulnerable': {'description': 'Filter results by vulnerability status (True or False)', 'type': 'boolean'},
+            'is_vulnerable': 'Filter results by vulnerability status (True or False)',
             'sort_by_vulnerability': 'Sort results by vulnerability (asc or desc)',
             'vulnerability': 'Filter results by vulnerability',
             'sort_by_impact': 'Sort results by impact (asc or desc)',
-            'recent': {'description': 'Whether to load only recent scanning data', 'type': 'boolean'},
+            'recent': 'Whether to load only recent scanning data',
             'plugin_name': 'Filter results by plugin_name'
         })
         def get(self):
@@ -297,63 +297,66 @@ def create_app():
             parser.add_argument('sort_by_file_path', type=str, help='Sort results by file_path (asc or desc)')
             parser.add_argument('sort_by_created_at', type=str, help='Sort results by created_at (asc or desc)')
             parser.add_argument('sort_by_vulnerability', type=str, help='Sort results by vulnerability (asc or desc)')
-            parser.add_argument('is_vulnerable', type=bool, help='Filter results by vulnerability status (True or False)')
+            parser.add_argument('is_vulnerable', type=str, help='Filter results by vulnerability status (true or false)')
             parser.add_argument('filter_by_vulnerability', type=str, help='Filter results by vulnerability')
             parser.add_argument('sort_by_impact', type=str, help='Sort results by impact (asc or desc)')
-            parser.add_argument('recent', type=bool, help='Whether to load only recent scanning data')
+            parser.add_argument('recent', type=str, help='Whether to load only recent scanning data (true or false)')
             parser.add_argument('plugin_name', type=str, help='Filter results by plugin_name')
             args = parser.parse_args()
 
-            if args['recent']:
+            query = Result.query
+            # 기본 정렬 (최근 순서로)
+            query = query.order_by(Result.created_at.desc())
+
+            if args.get('recent') and args.get('recent').lower() == 'true':
                 query = Result.query.order_by(Result.created_at.desc()).limit(1)
-            else:
-                query = Result.query
 
-                if args['plugin_name']:
-                    # Result와 File 테이블을 file_path로 조인
-                    query = query.join(File, Result.file_path == File.file_path)
-                    # 플러그인 이름 필터링
-                    query = query.filter(File.plugin_name.ilike(f"%{args['plugin_name']}%"))
+            if args['plugin_name']:
+                # Result와 File 테이블을 file_path로 조인
+                query = query.join(File, Result.file_path == File.file_path)
+                # 플러그인 이름 필터링
+                query = query.filter(File.plugin_name.ilike(f"%{args['plugin_name']}%"))
 
-                if args['function']:
-                    query = query.filter(Result.function.ilike(f"%{args['function']}%"))
-                if args['file_path']:
-                    query = query.filter(Result.file_path.ilike(f"%{args['file_path']}%"))
-                if args['is_vulnerable'] is not None:
-                    query = query.filter(Result.is_vulnerable == args['is_vulnerable'])
-                # if args['vulnerability']:
-                #     query = query.filter(Result.vulnerability.ilike(f"%{args['vulnerability']}%"))
-                if args['filter_by_vulnerability']:
-                    query = query.filter(Result.vulnerability == args['filter_by_vulnerability']) # 특정 취약점만 보기 (완전히 같아야 함)
+            if args['function']:
+                query = query.filter(Result.function.ilike(f"%{args['function']}%"))
+            if args['file_path']:
+                query = query.filter(Result.file_path.ilike(f"%{args['file_path']}%"))
+            if args.get('is_vulnerable'):
+                if args.get('is_vulnerable', '').lower() == 'true':
+                    query = query.filter(Result.is_vulnerable.is_(True))
+                elif args.get('is_vulnerable', '').lower() == 'false':
+                    query = query.filter(Result.is_vulnerable.is_(False))
+            # if args['vulnerability']:
+            #     query = query.filter(Result.vulnerability.ilike(f"%{args['vulnerability']}%"))
+            if args['filter_by_vulnerability']:
+                query = query.filter(Result.vulnerability == args['filter_by_vulnerability']) # 특정 취약점만 보기 (완전히 같아야 함)
 
-                # 기본 정렬 (최근 순서로)
+
+
+            # 정렬 조건 설정
+            if args['sort_by_function'] == 'asc':
+                query = query.order_by(Result.function.asc())
+            elif args['sort_by_function'] == 'desc':
+                query = query.order_by(Result.function.desc())
+            if args['sort_by_file_path'] == 'asc':
+                query = query.order_by(Result.file_path.asc())
+            elif args['sort_by_file_path'] == 'desc':
+                query = query.order_by(Result.file_path.desc())
+
+            if args['sort_by_created_at'] == 'asc':
+                query = query.order_by(Result.created_at.asc())
+            elif args['sort_by_created_at'] == 'desc':
                 query = query.order_by(Result.created_at.desc())
 
-                # 정렬 조건 설정
-                if args['sort_by_function'] == 'asc':
-                    query = query.order_by(Result.function.asc())
-                elif args['sort_by_function'] == 'desc':
-                    query = query.order_by(Result.function.desc())
+            if args['sort_by_vulnerability'] == 'asc':
+                query = query.order_by(Result.vulnerability.asc())
+            elif args['sort_by_vulnerability'] == 'desc':
+                query = query.order_by(Result.vulnerability.desc())
 
-                if args['sort_by_file_path'] == 'asc':
-                    query = query.order_by(Result.file_path.asc())
-                elif args['sort_by_file_path'] == 'desc':
-                    query = query.order_by(Result.file_path.desc())
-
-                if args['sort_by_created_at'] == 'asc':
-                    query = query.order_by(Result.created_at.asc())
-                elif args['sort_by_created_at'] == 'desc':
-                    query = query.order_by(Result.created_at.desc())
-
-                if args['sort_by_vulnerability'] == 'asc':
-                    query = query.order_by(Result.vulnerability.asc())
-                elif args['sort_by_vulnerability'] == 'desc':
-                    query = query.order_by(Result.vulnerability.desc())
-
-                if args['sort_by_impact'] == 'asc':
-                    query = query.order_by(Result.impact.asc())
-                elif args['sort_by_impact'] == 'desc':
-                    query = query.order_by(Result.impact.desc())
+            if args['sort_by_impact'] == 'asc':
+                query = query.order_by(Result.impact.asc())
+            elif args['sort_by_impact'] == 'desc':
+                query = query.order_by(Result.impact.desc())
 
             # 결과를 JSON 형태로 반환
             result_list = []
