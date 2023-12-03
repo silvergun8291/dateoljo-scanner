@@ -277,14 +277,14 @@ def create_app():
     @api.route('/api/results')
     class ResultResource(Resource):
         @api.doc(params={
-            'function': 'Filter results by function',
-            'file_path': 'Filter results by file_path',
+            'function': 'Filter(ilike) results by function',
+            'file_path': 'Filter(ilike) results by file_path',
             # 'sort_by_function': 'Sort results by function (asc or desc)',
             # 'sort_by_file_path': 'Sort results by file_path (asc or desc)',
             'sort_by_created_at': 'Sort results by created_at (asc or desc)',
             'is_vulnerable': 'Filter results by vulnerability status (true or false)',
             'sort_by_vulnerability': 'Sort results by vulnerability (asc or desc)',
-            'vulnerability': 'Filter results by vulnerability',
+            'filter_by_vulnerability': 'Filter results by vulnerability',
             'sort_by_impact': 'Sort results by impact (asc or desc)',
             'recent': 'Whether to load only recent scanning data (true or false)',
             'plugin_name': 'Filter results by plugin_name'
