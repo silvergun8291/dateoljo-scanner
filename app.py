@@ -34,6 +34,7 @@ def check_php_installation():
 
 def create_app():
     import openai
+    from sqlalchemy import func
     app = Flask(__name__)
     CORS(app)
 
@@ -309,7 +310,12 @@ def create_app():
             query = query.order_by(Result.created_at.desc())
 
             if args.get('recent') and args.get('recent').lower() == 'true':
-                query = Result.query.order_by(Result.created_at.desc()).limit(1)
+                # 가장 마지막 plugin 테이블의 created_at 조회
+                latest_plugin_created_at = db.session.query(func.max(Plugin.created_at)).scalar()
+
+                if latest_plugin_created_at:
+                    # plugin 테이블의 가장 마지막 created_at 이후의 결과만 반환
+                    query = query.filter(Result.created_at > latest_plugin_created_at)
 
             if args['plugin_name']:
                 # Result와 File 테이블을 file_path로 조인
