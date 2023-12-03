@@ -5,6 +5,7 @@ from flask_cors import CORS
 from flask_restx import Api, Resource, fields, reqparse
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import IntegrityError
+from collections import defaultdict
 
 db = SQLAlchemy()
 from models import *
@@ -364,8 +365,9 @@ def create_app():
             elif args['sort_by_impact'] == 'desc':
                 query = query.order_by(Result.impact.desc())
 
-            # 결과를 JSON 형태로 반환
-            result_list = []
+            # 결과를 JSON 형태로 반환 (plugin_name 기준으로 그룹화)
+            result_dict_by_plugin = defaultdict(list)
+
             for result in query.all():
                 file = File.query.filter_by(file_path=result.file_path).first()
                 plugin_name = file.plugin_name if file else None
@@ -381,11 +383,14 @@ def create_app():
                     'further_learning': result.further_learning,
                     'is_correct': result.is_correct,
                     'created_at': result.created_at.strftime('%Y-%m-%dT%H:%M:%S'),
-                    'plugin_name': plugin_name
                 }
-                result_list.append(result_dict)
 
-            return make_response(jsonify({'results': result_list}), 200)
+                result_dict_by_plugin[plugin_name].append(result_dict)
+
+            # Convert defaultdict to a regular dictionary before sending the response
+            result_by_plugin_list = [{k: v} for k, v in result_dict_by_plugin.items()]
+
+            return make_response(jsonify({'results_by_plugin': result_by_plugin_list}), 200)
 
 
         def delete(self):
