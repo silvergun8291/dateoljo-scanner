@@ -279,8 +279,8 @@ def create_app():
         @api.doc(params={
             'function': 'Filter results by function',
             'file_path': 'Filter results by file_path',
-            'sort_by_function': 'Sort results by function (asc or desc)',
-            'sort_by_file_path': 'Sort results by file_path (asc or desc)',
+            # 'sort_by_function': 'Sort results by function (asc or desc)',
+            # 'sort_by_file_path': 'Sort results by file_path (asc or desc)',
             'sort_by_created_at': 'Sort results by created_at (asc or desc)',
             'is_vulnerable': 'Filter results by vulnerability status (true or false)',
             'sort_by_vulnerability': 'Sort results by vulnerability (asc or desc)',
@@ -294,8 +294,8 @@ def create_app():
             parser = reqparse.RequestParser()
             parser.add_argument('function', type=str, help='Filter results by function')
             parser.add_argument('file_path', type=str, help='Filter results by file_path')
-            parser.add_argument('sort_by_function', type=str, help='Sort results by function (asc or desc)')
-            parser.add_argument('sort_by_file_path', type=str, help='Sort results by file_path (asc or desc)')
+            # parser.add_argument('sort_by_function', type=str, help='Sort results by function (asc or desc)')
+            # parser.add_argument('sort_by_file_path', type=str, help='Sort results by file_path (asc or desc)')
             parser.add_argument('sort_by_created_at', type=str, help='Sort results by created_at (asc or desc)')
             parser.add_argument('sort_by_vulnerability', type=str, help='Sort results by vulnerability (asc or desc)')
             parser.add_argument('is_vulnerable', type=str, help='Filter results by vulnerability status (true or false)')
@@ -340,14 +340,14 @@ def create_app():
 
 
             # 정렬 조건 설정
-            if args['sort_by_function'] == 'asc':
-                query = query.order_by(Result.function.asc())
-            elif args['sort_by_function'] == 'desc':
-                query = query.order_by(Result.function.desc())
-            if args['sort_by_file_path'] == 'asc':
-                query = query.order_by(Result.file_path.asc())
-            elif args['sort_by_file_path'] == 'desc':
-                query = query.order_by(Result.file_path.desc())
+            # if args['sort_by_function'] == 'asc':
+            #     query = query.order_by(Result.function.asc())
+            # elif args['sort_by_function'] == 'desc':
+            #     query = query.order_by(Result.function.desc())
+            # if args['sort_by_file_path'] == 'asc':
+            #     query = query.order_by(Result.file_path.asc())
+            # elif args['sort_by_file_path'] == 'desc':
+            #     query = query.order_by(Result.file_path.desc())
 
             if args['sort_by_created_at'] == 'asc':
                 query = query.order_by(Result.created_at.asc())
