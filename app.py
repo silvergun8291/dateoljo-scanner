@@ -281,12 +281,12 @@ def create_app():
             'sort_by_function': 'Sort results by function (asc or desc)',
             'sort_by_file_path': 'Sort results by file_path (asc or desc)',
             'sort_by_created_at': 'Sort results by created_at (asc or desc)',
-            'is_vulnerable': {'description': 'Filter results by vulnerability status (True or False)',
-                              'type': 'boolean'},
+            'is_vulnerable': {'description': 'Filter results by vulnerability status (True or False)', 'type': 'boolean'},
             'sort_by_vulnerability': 'Sort results by vulnerability (asc or desc)',
             'filter_by_vulnerability': 'Filter results by vulnerability',
             'sort_by_impact': 'Sort results by impact (asc or desc)',
-            'recent': {'description': 'Whether to load only recent scanning data', 'type': 'boolean'}
+            'recent': {'description': 'Whether to load only recent scanning data', 'type': 'boolean'},
+            'plugin_name': 'Filter results by plugin_name'
         })
         def get(self):
             # 파라미터 설정
@@ -297,30 +297,32 @@ def create_app():
             parser.add_argument('sort_by_file_path', type=str, help='Sort results by file_path (asc or desc)')
             parser.add_argument('sort_by_created_at', type=str, help='Sort results by created_at (asc or desc)')
             parser.add_argument('sort_by_vulnerability', type=str, help='Sort results by vulnerability (asc or desc)')
-            parser.add_argument('is_vulnerable', type=bool,
-                                help='Filter results by vulnerability status (True or False)')
-            parser.add_argument('filter_by_vulnerability', type=str,
-                                help='Filter results by vulnerability')  # Updated parameter name
+            parser.add_argument('is_vulnerable', type=bool, help='Filter results by vulnerability status (True or False)')
+            parser.add_argument('filter_by_vulnerability', type=str, help='Filter results by vulnerability')
             parser.add_argument('sort_by_impact', type=str, help='Sort results by impact (asc or desc)')
             parser.add_argument('recent', type=bool, help='Whether to load only recent scanning data')
+            parser.add_argument('plugin_name', type=str, help='Filter results by plugin_name')
             args = parser.parse_args()
 
             if args['recent']:
-                # 최근 데이터만 반환
                 query = Result.query.order_by(Result.created_at.desc()).limit(1)
             else:
-                # 검색 조건 설정
                 query = Result.query
+
+                if args['plugin_name']:
+                    # Result와 File 테이블을 file_path로 조인
+                    query = query.join(File, Result.file_path == File.file_path)
+                    # 플러그인 이름 필터링
+                    query = query.filter(File.plugin_name.ilike(f"%{args['plugin_name']}%"))
+
                 if args['function']:
-                    query = query.filter(Result.function == args['function'])
+                    query = query.filter(Result.function.ilike(f"%{args['function']}%"))
                 if args['file_path']:
-                    query = query.filter(Result.file_path == args['file_path'])
+                    query = query.filter(Result.file_path.ilike(f"%{args['file_path']}%"))
                 if args['is_vulnerable'] is not None:
                     query = query.filter(Result.is_vulnerable == args['is_vulnerable'])
-
-                # Vulnerability로 필터링
                 if args['filter_by_vulnerability']:
-                    query = query.filter(Result.vulnerability == args['filter_by_vulnerability'])
+                    query = query.filter(Result.vulnerability.ilike(f"%{args['filter_by_vulnerability']}%"))
 
                 # 기본 정렬 (최근 순서로)
                 query = query.order_by(Result.created_at.desc())
@@ -349,11 +351,13 @@ def create_app():
                 if args['sort_by_impact'] == 'asc':
                     query = query.order_by(Result.impact.asc())
                 elif args['sort_by_impact'] == 'desc':
-                    query = query.order_by(Result.impact.desc())  # Added sorting by impact
+                    query = query.order_by(Result.impact.desc())
 
             # 결과를 JSON 형태로 반환
             result_list = []
             for result in query.all():
+                file = File.query.filter_by(file_path=result.file_path).first()
+                plugin_name = file.plugin_name if file else None
                 result_dict = {
                     'id': result.id,
                     'file_path': result.file_path,
@@ -365,11 +369,13 @@ def create_app():
                     'impact': result.impact,
                     'further_learning': result.further_learning,
                     'is_correct': result.is_correct,
-                    'created_at': result.created_at.strftime('%Y-%m-%dT%H:%M:%S')  # Format datetime as string
+                    'created_at': result.created_at.strftime('%Y-%m-%dT%H:%M:%S'),
+                    'plugin_name': plugin_name
                 }
                 result_list.append(result_dict)
 
             return make_response(jsonify({'results': result_list}), 200)
+
 
         def delete(self):
             '''
