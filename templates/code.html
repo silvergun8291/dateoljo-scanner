@@ -156,23 +156,15 @@
         <div class="content">
             <div class="row">
                 <div class="col-md-12">
-                    <h2 style="font-weight: 550">Advanced Uploader</h2>
+                    <h2 id="plugin" style="font-weight: 550"></h2>
                     <div class="card">
                         <div class="card-header">
-                            <h4 class="card-title" style="font-weight: 520">
-                                adv_upload_add_file
+                            <h4 id="function" class="card-title" style="font-weight: 520">
+
                             </h4>
                         </div>
                         <div class="card-body">
                             <pre><code id="code" class="javascript"></code></pre>
-                            <script>
-                                document.getElementById(
-                                    "code"
-                                ).textContent = `function adv_upload_add_file ($name, $target_path, $parent_id, $sizes, $dest, $galleryType, $galleryID) {\n\t$upload_dir = wp_upload_dir();\n\t$wp_filetype = wp_check_filetype($name);\n\n\t//make sure target_path has a DIRECTORY_SEPARATOR at the end\n\tif(substr($target_path,-1)!=DIRECTORY_SEPARATOR)\n\t\t$target_path .= DIRECTORY_SEPARATOR;\n\n\t//set parent ID to add picture to BWS gallery\n\tif ($galleryType == 'BWS Gallery')\n\t\t$parent_id = $galleryID;\n\n\t//change target path to url\n\t$guid = str_replace ( $upload_dir['basedir'], $upload_dir ['baseurl'], $target_path );\n\t$guid = str_replace ( \"\\\\", \"/\", $guid );\n\n\t$attachment = array(\n\t\t 'guid' => $guid . $name, \n\t\t 'post_mime_type' => $wp_filetype['type'],\n\t\t 'post_title' => preg_replace('/\\.[^.]+$/', '', $name),\n\t\t 'post_content' => '',\n\t\t 'post_status' => 'inherit'\n\t);\n\t$attach_id = wp_insert_attachment( $attachment, $target_path . $name, $parent_id);\n\t// you must first include the image.php file\n\t// for the function wp_generate_attachment_metadata() to work\n\trequire_once(ABSPATH . 'wp-admin/includes/image.php');\n\n\t//get reduced size images imformation from file\n\tif($sizes != null && count($sizes) > 0) {\n\t\tif( get_option('adv_file_upload_pdf') && pathinfo($name, PATHINFO_EXTENSION) == 'pdf' ) {\n\t\t\t//Horizontal size of large image of the pdf, in pixels.\n\t\t\t$attach_data[\"width\"] = $sizes[\"large\"][\"width\"];\n\t\t\t//Vertical size of large image of the pdf, in pixels.\n\t\t\t$attach_data[\"height\"] = $sizes[\"large\"][\"height\"];\n\t\t} else {\n\t\t\t//get image dimentions\n\t\t\t$size = getimagesize ($target_path . $name);\n\t\t\t//Horizontal size of image attachment, in pixels.\n\t\t\t$attach_data[\"width\"] = $size[0];\n\t\t\t//Vertical size of image attachment, in pixels.\n\t\t\t$attach_data[\"height\"] = $size[1];\n\t\t\t//get additional picture meta data\n\t\t\t$attach_data[\"image_meta\"] = wp_read_image_metadata($target_path . $name);\n\t\t}\n\t\t\n\t\t//Path to image attachment, relative to the currently configured uploads directory.\n\t\t//need to add logic to check if the upload dir is organised into year/month.\n\t\t$rel_path = str_replace ( $upload_dir['basedir'] . DIRECTORY_SEPARATOR, '', $target_path );\n\t\t$rel_path = untrailingslashit( $rel_path ) . DIRECTORY_SEPARATOR;\n\t\t$attach_data[\"file\"] =  $rel_path . urlencode($name);\n\t\tif( get_option('adv_file_upload_pdf') && pathinfo($name, PATHINFO_EXTENSION) == 'pdf' )\n\t\t\t$sizes[\"full\"] = $sizes[\"large\"];\n\t\t\n\t\t$attach_data[\"sizes\"] = $sizes;\n\t} else {\n\t\t$attach_data = wp_generate_attachment_metadata( $attach_id, $target_path . $name );\n\t}\n\twp_update_attachment_metadata( $attach_id, $attach_data );\n\treturn $attach_id;\n}`;
-                                hljs.highlightElement(
-                                    document.getElementById("code")
-                                );
-                            </script>
 
                             <br>
 
@@ -187,15 +179,15 @@
                                     <tbody>
                                     <tr>
                                         <td>file path</td>
-                                        <td>C:\Users\sv550\Downloads\advanced-uploader\upload.php</td>
+                                        <td id="filepath"></td>
                                     </tr>
                                     <tr>
                                         <td>vulnerability</td>
-                                        <td>File Upload</td>
+                                        <td id="vulnerability"></td>
                                     </tr>
                                     <tr>
                                         <td>impact</td>
-                                        <td>High</td>
+                                        <td id="impact"></td>
                                     </tr>
                                     </tr>
                                     </tbody>
@@ -244,6 +236,12 @@
                                     </div>
                                 </div>
                             </div>
+                        </div>
+                        <div class="card-footer">
+                            <button id="save_button" type="submit" class="btn btn-fill btn-primary"
+                                    onclick="saveSettings()">
+                                Save
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -402,6 +400,45 @@
                 }
             });
     });
+</script>
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const functionName = urlParams.get('func');
+
+    fetch('http://localhost:5000/api/results?is_vulnerable=true&function=' + functionName)
+        .then(response => response.json())
+        .then(data => {
+            const pluginNameWithDate = Object.keys(data.results_by_plugin[0])[0];
+            const pluginName = pluginNameWithDate.split('_')[0];
+
+            const pluginData = data.results_by_plugin[0][pluginNameWithDate][0];
+
+            const code = pluginData.code;
+            const filePath = pluginData.file_path;
+            const func = pluginData.function;
+            let impact = pluginData.impact;
+            const vulnerability = pluginData.vulnerability;
+
+            if (impact === 1)
+                impact = 'low';
+            else if (impact === 2)
+                impact = 'middle';
+            else if (impact === 3)
+                impact = 'high';
+
+            document.getElementById('plugin').textContent = pluginName;
+            document.getElementById('function').textContent = func;
+            document.getElementById(
+                "code"
+            ).textContent = code;
+            hljs.highlightElement(
+                document.getElementById("code")
+            );
+            document.getElementById('filepath').textContent = filePath;
+            document.getElementById('vulnerability').textContent = vulnerability;
+            document.getElementById('impact').textContent = impact;
+
+        });
 </script>
 </body>
 
