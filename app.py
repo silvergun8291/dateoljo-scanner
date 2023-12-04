@@ -285,7 +285,9 @@ def create_app():
             'sort_by_created_at': 'Sort results by created_at (asc or desc)',
             'is_vulnerable': 'Filter results by vulnerability status (true or false)',
             'sort_by_vulnerability': 'Sort results by vulnerability (asc or desc)',
-            'filter_by_vulnerability': 'Filter results by vulnerability',
+            'filter_by_vulnerability': 'Filter(==) results by vulnerability',
+            'filter_by_vulnerability': 'Filter(==) results by vulnerability',
+            'filter_by_function': 'Filter(==) results by function',
             'sort_by_impact': 'Sort results by impact (asc or desc)',
             'recent': 'Whether to load only recent scanning data (true or false)',
             'plugin_name': 'Filter results by plugin_name'
@@ -301,6 +303,7 @@ def create_app():
             parser.add_argument('sort_by_vulnerability', type=str, help='Sort results by vulnerability (asc or desc)')
             parser.add_argument('is_vulnerable', type=str, help='Filter results by vulnerability status (true or false)')
             parser.add_argument('filter_by_vulnerability', type=str, help='Filter results by vulnerability')
+            parser.add_argument('filter_by_function', type=str, help='Filter results by vulnerability')
             parser.add_argument('sort_by_impact', type=str, help='Sort results by impact (asc or desc)')
             parser.add_argument('recent', type=str, help='Whether to load only recent scanning data (true or false)')
             parser.add_argument('plugin_name', type=str, help='Filter results by plugin_name')
@@ -337,6 +340,8 @@ def create_app():
             #     query = query.filter(Result.vulnerability.ilike(f"%{args['vulnerability']}%"))
             if args['filter_by_vulnerability']:
                 query = query.filter(Result.vulnerability == args['filter_by_vulnerability']) # 특정 취약점만 보기 (완전히 같아야 함)
+            if args['filter_by_function']:
+                query = query.filter(Result.function == args['filter_by_function']) # 특정 함수만 보기 (완전히 같아야 함)
 
 
 
@@ -552,7 +557,7 @@ def create_app():
             return make_response(jsonify(filtered_ids), 200)
 
     @api.route('/api/openai/finetune')
-    class api_finetune(Resource):
+    class FinetuneResource(Resource):
         apiModel_finetune = api.model('FinetuneInput', {
             'model': fields.String(required=True, description='파인튜닝 베이스 모델')
         })
