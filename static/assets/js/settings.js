@@ -6,12 +6,7 @@ function saveSettings() {
     const on = document.getElementById('0');
     let further_learning;
 
-    if (on.classList.contains('active')) {
-        further_learning = true;
-    }
-    else {
-        further_learning = false;
-    }
+    further_learning = on.classList.contains('active');
 
     const data = {
         api_key: api_key.value,
