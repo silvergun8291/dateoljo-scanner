@@ -28,6 +28,7 @@
     <link href="../static/assets/css/nucleo-icons.css" rel="stylesheet"/>
     <!-- CSS Files -->
     <link href="../static/assets/css/black-dashboard.css?v=1.0.0" rel="stylesheet"/>
+    <script src="../static/assets/js/result.js"></script>
 </head>
 
 <body class="">
@@ -107,13 +108,15 @@ Tip 1: You can change the color of the sidebar using: data-color="blue | green |
                 </button>
                 <div class="collapse navbar-collapse" id="navigation">
                     <ul class="navbar-nav ml-auto">
-                        <li class="search-bar input-group">
-                            <button class="btn btn-link" id="search-button" data-toggle="modal"
-                                    data-target="#searchModal">
+                        <form class="form-inline ml-auto">
+                            <div class="form-group no-border">
+                                <input id="search-bar" type="text" class="form-control" placeholder="Search">
+                            </div>
+                            <button id="search-btn" type="submit" class="btn btn-link btn-icon btn-round"
+                                    onclick="search()">
                                 <i class="tim-icons icon-zoom-split"></i>
-                                <span class="d-lg-none d-md-block">Search</span>
                             </button>
-                        </li>
+                        </form>
                         <li class="dropdown nav-item">
                             <a href="#" class="dropdown-toggle nav-link" data-toggle="dropdown">
                                 <div class="photo">
@@ -135,19 +138,6 @@ Tip 1: You can change the color of the sidebar using: data-color="blue | green |
                 </div>
             </div>
         </nav>
-        <div class="modal modal-search fade" id="searchModal" tabindex="-1" role="dialog"
-             aria-labelledby="searchModal" aria-hidden="true">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <input type="text" class="form-control" id="inlineFormInputGroup" placeholder="SEARCH"/>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <i class="tim-icons icon-simple-remove"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
         <!-- End Navbar -->
         <div class="content">
             <div class="row">
@@ -160,8 +150,8 @@ Tip 1: You can change the color of the sidebar using: data-color="blue | green |
                                 Sort
                             </button>
                             <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                <a class="dropdown-item" href="#">Impact</a>
-                                <a class="dropdown-item" href="#">Vulnerability</a>
+                                <a class="dropdown-item" href="#" onclick="sortImpact()">Impact</a>
+                                <a class="dropdown-item" href="#" onclick="sortVulnerability()">Vulnerability</a>
                             </div>
                         </div>
                         <div class="dropdown ml-2">
@@ -170,8 +160,8 @@ Tip 1: You can change the color of the sidebar using: data-color="blue | green |
                                 Filter
                             </button>
                             <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                <a class="dropdown-item" href="#">Arbitrary File Upload</a>
-                                <a class="dropdown-item" href="#">SQL Injection</a>
+                                <a class="dropdown-item" href="#" onclick="filterUpload()">Arbitrary File Upload</a>
+                                <a class="dropdown-item" href="#" onclick="filterInjection()">SQL Injection</a>
                             </div>
                         </div>
                     </div>
@@ -337,14 +327,16 @@ Tip 1: You can change the color of the sidebar using: data-color="blue | green |
                 }
             });
 
-        fetch('http://localhost:5000/api/results?recent=true')
+        fetch('http://localhost:5000/api/results?is_vulnerable=true&recent=true')
             .then(response => response.json())
             .then(data => {
                 const plugin_name = document.getElementById('plugin-name');
-                plugin_name.innerText = data.results[0].plugin_name;
+                plugin_name.innerText = Object.keys(data.results_by_plugin[0])[0].split('_')[0];
+
+                const results = data.results_by_plugin[0][Object.keys(data.results_by_plugin[0])[0]];
 
                 const groupedData = {};
-                data.results.forEach(item => {
+                for (const item of results) {
                     const filePath = item.file_path;
 
                     if (!groupedData[filePath]) {
@@ -352,70 +344,66 @@ Tip 1: You can change the color of the sidebar using: data-color="blue | green |
                     }
 
                     groupedData[filePath].push(item);
-                });
+                }
 
                 let htmlCode = '';
                 for (const filePath of Object.keys(groupedData)) {
                     const items = groupedData[filePath];
 
                     htmlCode += `
-                                <div class="card">
-                                    <div class="card-header">
-                                        <h4 class="card-title" style="font-weight: 520">
-                                            ${filePath}
-                                        </h4>
-                                    </div>
-                                    <div class="card-body">
-                                        <div class="table-responsive" style="overflow: hidden;">
-                                            <table class="table tablesorter" id="">
-                                                <thead class="text-primary">
-                                                    <tr>
-                                                        <th>function</th>
-                                                        <th>vulnerable</th>
-                                                        <th>Vulnerability</th>
-                                                        <th class="text-center">
-                                                            impact
-                                                        </th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                            `;
+                <div class="card">
+                  <div class="card-header">
+                    <h4 class="card-title" style="font-weight: 520">
+                      ${filePath.split('_')[0]}
+                    </h4>
+                  </div>
+                  <div class="card-body">
+                    <div class="table-responsive" style="overflow: hidden;">
+                      <table class="table tablesorter" id="">
+                        <thead class="text-primary">
+                          <tr>
+                            <th>function</th>
+                            <th>vulnerable</th>
+                            <th>Vulnerability</th>
+                            <th class="text-center">
+                              impact
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                      `;
 
                     for (const item of items) {
-                        if (item.is_vulnerable === false)
-                            continue;
-
                         htmlCode += `
-                                    <tr>
-                                        <td>
-                                            <a href="./code">${item.function}</a>
-                                        </td>
-                                        <td>
-                                            <a href="./code">${item.is_vulnerable}</a>
-                                        </td>
-                                        <td>
-                                            <a href="./code">${item.vulnerability}</a>
-                                        </td>
-                                        <td class="text-center">
-                                            <a href="./code">${item.impact}</a>
-                                        </td>
-                                    </tr>
-                                `;
+                  <tr>
+                    <td>
+                      <a href="./code">${item.function}</a>
+                    </td>
+                    <td>
+                      <a href="./code">${item.is_vulnerable}</a>
+                    </td>
+                    <td>
+                      <a href="./code">${item.vulnerability}</a>
+                    </td>
+                    <td class="text-center">
+                      <a href="./code">${item.impact}</a>
+                    </td>
+                  </tr>
+                `;
                     }
 
                     htmlCode += `
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
-                            `;
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            `;
                 }
 
                 const result_table = document.getElementById('result-table');
                 result_table.innerHTML = htmlCode;
             });
-
     });
 </script>
 </body>
