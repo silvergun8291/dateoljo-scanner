@@ -225,39 +225,39 @@ def create_app():
 
     #         return make_response(jsonify(result_list), 200)
 
-    @api.route('/api/test/dummy/results')
-    class DummyApiPostResults(Resource):
-        def post(self):
-            '''
-            테스트용 Result 더미 생성 API
-            '''
-            try:
-                # 더미 데이터 생성
-                dummy_data = {
-                    'file_path': 'dummy_file_path',
-                    'function': 'dummy_function',
-                    'code': 'dummy_code',
-                    'is_vulnerable': True,
-                    'vulnerability': 'dummy_vulnerability',
-                    'reason': 'dummy_reason',
-                    'impact': 1,
-                    'further_learning': False,
-                    'is_correct': True,
-                    # 'created_at'은 기본값인 현재 날짜 및 시간 사용
-                }
+    # @api.route('/api/test/dummy/results')
+    # class DummyApiPostResults(Resource):
+    #     def post(self):
+    #         '''
+    #         테스트용 Result 더미 생성 API
+    #         '''
+    #         try:
+    #             # 더미 데이터 생성
+    #             dummy_data = {
+    #                 'file_path': 'dummy_file_path',
+    #                 'function': 'dummy_function',
+    #                 'code': 'dummy_code',
+    #                 'is_vulnerable': True,
+    #                 'vulnerability': 'dummy_vulnerability',
+    #                 'reason': 'dummy_reason',
+    #                 'impact': 1,
+    #                 'further_learning': False,
+    #                 'is_correct': True,
+    #                 # 'created_at'은 기본값인 현재 날짜 및 시간 사용
+    #             }
 
-                # 더미 데이터를 이용하여 Result 객체 생성 및 추가
-                result = Result(**dummy_data)
-                db.session.add(result)
+    #             # 더미 데이터를 이용하여 Result 객체 생성 및 추가
+    #             result = Result(**dummy_data)
+    #             db.session.add(result)
 
-                # 변경사항을 데이터베이스에 반영
-                db.session.commit()
+    #             # 변경사항을 데이터베이스에 반영
+    #             db.session.commit()
 
-                return {'message': 'Dummy data added successfully.'}, 201
-            except Exception as e:
-                # 예외가 발생하면 롤백하고 오류 응답을 반환
-                db.session.rollback()
-                return {'error': str(e)}, 500
+    #             return {'message': 'Dummy data added successfully.'}, 201
+    #         except Exception as e:
+    #             # 예외가 발생하면 롤백하고 오류 응답을 반환
+    #             db.session.rollback()
+    #             return {'error': str(e)}, 500
 
     # @api.route('/old/results2')
     # class api_results2(Resource):
@@ -409,18 +409,36 @@ def create_app():
             return make_response(jsonify({'results_by_plugin': result_by_plugin_list}), 200)
 
 
+        @api.doc(description='Delete results by IDs')
+        @api.expect(api.model('ResultDeleteInput', {
+            'ids': fields.List(fields.Integer, required=True, description='Delete results by IDs')
+        }))
         def delete(self):
             '''
-            results 비우기
+            Delete results by IDs
             '''
+            parser = reqparse.RequestParser()
+            parser.add_argument('ids', type=list, location='json', required=True, help='Delete results by IDs')
             try:
-                # 모든 결과 삭제
-                Result.query.delete()
+                # 클라이언트로부터 받은 ID 리스트
+                ids = request.json.get('ids', [])
+
+                if not ids:
+                    return make_response(jsonify({'message': 'No IDs provided for deletion.'}), 400)
+
+                # 주어진 ID들에 해당하는 결과 삭제
+                results = Result.query.filter(Result.id.in_(ids)).all()
+
+                if not results:
+                    return make_response(jsonify({'message': 'No data found with the provided IDs.'}), 404)
+
+                for result in results:
+                    db.session.delete(result)
 
                 # 변경사항을 데이터베이스에 반영
                 db.session.commit()
 
-                return make_response(jsonify({'message': 'All results deleted successfully.'}), 200)
+                return make_response(jsonify({'message': f'Results with IDs {", ".join(map(str, ids))} deleted successfully.'}), 200)
             except Exception as e:
                 # 예외가 발생하면 롤백하고 오류 응답을 반환
                 db.session.rollback()
@@ -549,6 +567,41 @@ def create_app():
             }
 
             return make_response(jsonify({'dataset': dataset_dict}), 201)  # 201 Created 상태 코드
+        
+        @api.doc(description='Delete datasets by IDs')
+        @api.expect(api.model('DatasetDeleteInput', {
+            'ids': fields.List(fields.Integer, required=True, description='List of dataset IDs to delete')
+        }))
+        def delete(self):
+            '''
+            Delete datasets by IDs
+            '''
+            parser = reqparse.RequestParser()
+            parser.add_argument('ids', type=list, location='json', required=True, help='List of IDs to delete')
+            try:
+                # 클라이언트로부터 받은 ID 리스트
+                ids = request.json.get('ids', [])
+
+                if not ids:
+                    return make_response(jsonify({'message': 'No IDs provided for deletion.'}), 400)
+
+                # 주어진 ID들에 해당하는 결과 삭제
+                datasets = Dataset.query.filter(Dataset.id.in_(ids)).all()
+
+                if not datasets:
+                    return make_response(jsonify({'message': 'No data found with the provided IDs.'}), 404)
+
+                for dataset in datasets:
+                    db.session.delete(dataset)
+
+                # 변경사항을 데이터베이스에 반영
+                db.session.commit()
+
+                return make_response(jsonify({'message': f'Data with IDs {", ".join(map(str, ids))} deleted successfully.'}), 200)
+            except Exception as e:
+                # 예외가 발생하면 롤백하고 오류 응답을 반환
+                db.session.rollback()
+                return make_response(jsonify({'error': str(e)}), 500)
 
 
     @api.route('/api/openai/llms')
