@@ -7,6 +7,7 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import IntegrityError
 from collections import defaultdict
 import json
+from datetime import datetime, timedelta
 
 db = SQLAlchemy()
 from models import *
@@ -579,7 +580,7 @@ def create_app():
         @api.expect(apiModel_finetune)
         def post(self):
             '''
-            results_ids에 대한 Finetune 실행 / Dataset DB 업데이트
+            results_ids에 대한 Finetune 실행 / Dataset DB 삽입
             '''
 
             data = request.get_json()
@@ -652,6 +653,30 @@ def create_app():
             # )
             # print(finetune_job)
             return make_response(jsonify(), 200)
+
+    @api.route('/api/stat/usage/<int:year>')
+    class ScannerUsageByMonth(Resource):
+        def get(self, year):
+            # 'year'에 해당하는 년도의 각 달별로 스캐너 사용 횟수 제공
+            result = db.session.query(func.extract('month', Scanning.created_at).label('month'),
+                                    func.count(Scanning.plugin_name).label('usage_count')) \
+                .filter(func.extract('year', Scanning.created_at) == year) \
+                .group_by(func.extract('month', Scanning.created_at)).all()
+
+            return make_response(jsonify({'scanner_usage_by_month': [{'month': row[0], 'usage_count': row[1]} for row in result]}),200)
+
+    @api.route('/api/stat/vuln/<int:recent_months>')
+    class VulnerabilitiesByMonth(Resource):
+        def get(self, recent_months):
+            # 최근 'recent_months' 개월 동안의 발견한 취약점 개수 달별 제공
+            start_date = datetime.now() - timedelta(days=recent_months * 30)
+
+            result = db.session.query(func.extract('month', Result.created_at).label('month'),
+                                    func.count(Result.id).label('vulnerability_count')) \
+                .filter(Result.created_at >= start_date) \
+                .group_by(func.extract('month', Result.created_at)).all()
+
+            return make_response(jsonify({'vulnerabilities_by_month': [{'month': row[0], 'vulnerability_count': row[1]} for row in result]}),200)
 
     return app
 
