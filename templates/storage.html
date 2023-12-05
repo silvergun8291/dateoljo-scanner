@@ -28,6 +28,7 @@
     <link href="../static/assets/css/nucleo-icons.css" rel="stylesheet"/>
     <!-- CSS Files -->
     <link href="../static/assets/css/black-dashboard.css?v=1.0.0" rel="stylesheet"/>
+    <script src="../static/assets/js/storage.js"></script>
 </head>
 
 <body class="">
@@ -161,10 +162,10 @@
                     <div id="table-div" class="col-md-12">
                         <div class="card card-plain">
                             <div class="card-header">
-                                <h4 class="card-title" style="font-weight: 520">
+                                <h4 id="date" class="card-title" style="font-weight: 520">
                                     2023-11-28
                                 </h4>
-                                <p class="category" style="font-weight: 520">
+                                <p id="plugin" class="category" style="font-weight: 520">
                                     advanced-uploader
                                 </p>
                             </div>
@@ -377,22 +378,10 @@
                     document.getElementById('sidebar-learning').style.display = 'none';
                 }
             });
-
-        fetch('http://localhost:5000/api/results')
-            .then(response => response.json())
-            .then(data => {
-                const div = document.getElementById('table-div');
-
-                for (let item of data.results) {
-                    const date = item.created_at.split("T")[0];
-                    let html = `
-
-                    `;
-                }
-
-
-            });
     });
+</script>
+<script>
+    show();
 </script>
 </body>
 

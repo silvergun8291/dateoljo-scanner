@@ -43,6 +43,14 @@ def check_duplicate_file_path(file_path: str) -> bool:
         return False
 
 
+def check_duplicate_function(function_name: str) -> bool:
+    existing_function = Result.query.filter_by(function=function_name).first()
+    if existing_function:
+        return True
+    else:
+        return False
+
+
 def detect_file_upload(path: str) -> list[str]:
     # PHP 코드에서 함수 추출
     function_paths: list[str] = parsing.extract_function(path)
@@ -66,17 +74,23 @@ def save_result_to_db(file_path: str, function_path: str, output: json) -> None:
     if result.get('vuln') is not None:  # 스캔 결과 JSON에서 vuln이라는 키가 있으면
         with open(function_path, 'r', encoding='utf-8') as file:
             code: str = file.read()  # 스캔 코드를 읽어 code에 저장
-            code = code.replace("\n", "\\n").replace("\t", "\\t").replace("    ", "\\t").replace("'", "\\'").replace('"', '\\"').replace("\\", "\\\\")
+            code = code.replace("    ", "\t")
+            #code = code.replace("\n", "\\n").replace("\t", "\\t").replace("    ", "\\t").replace("'", "\\'").replace('"', '\\"').replace("\\", "\\\\")
 
         _, function = os.path.split(function_path)
+        function_name = function[:-4]
         is_vulnerable: bool = result.get('vuln')
         vulnerability: str = result.get('type')
         reason: str = result.get('reason')
         impact: int = result.get('impact')
 
+        if check_duplicate_function(function_name):
+            current_time: str = datetime.datetime.now().strftime("%Y-%m-%d-%H:%M:%S")
+            function_name: str = f"{function_name}_{current_time}"
+
         # 스캔 결과를 DB에 저장
-        new_result = Result(file_path=file_path, function=function[:-4], code=code, is_vulnerable=is_vulnerable,
-                            vulnerability=vulnerability, reason=reason, impact=impact, further_learning=False)
+        new_result = Result(file_path=file_path, function=function_name, code=code, is_vulnerable=is_vulnerable,
+                            vulnerability=vulnerability, reason=reason, impact=impact, further_learning=False, is_correct=True)
         db.session.add(new_result)
         db.session.commit()
 

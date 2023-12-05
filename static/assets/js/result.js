@@ -49,16 +49,16 @@ function sortImpact() {
                     htmlCode += `
                   <tr>
                     <td>
-                      <a href="./code">${item.function}</a>
+                      <a href="./code?func=${item.function}">${item.function}</a>
                     </td>
                     <td>
-                      <a href="./code">${item.is_vulnerable}</a>
+                      <a href="./code?func=${item.function}">${item.is_vulnerable}</a>
                     </td>
                     <td>
-                      <a href="./code">${item.vulnerability}</a>
+                      <a href="./code?func=${item.function}">${item.vulnerability}</a>
                     </td>
                     <td class="text-center">
-                      <a href="./code">${item.impact}</a>
+                      <a href="./code?func=${item.function}">${item.impact}</a>
                     </td>
                   </tr>
                 `;
@@ -129,16 +129,16 @@ function sortVulnerability() {
                     htmlCode += `
                   <tr>
                     <td>
-                      <a href="./code">${item.function}</a>
+                      <a href="./code?func=${item.function}">${item.function}</a>
                     </td>
                     <td>
-                      <a href="./code">${item.is_vulnerable}</a>
+                      <a href="./code?func=${item.function}">${item.is_vulnerable}</a>
                     </td>
                     <td>
-                      <a href="./code">${item.vulnerability}</a>
+                      <a href="./code?func=${item.function}">${item.vulnerability}</a>
                     </td>
                     <td class="text-center">
-                      <a href="./code">${item.impact}</a>
+                      <a href="./code?func=${item.function}">${item.impact}</a>
                     </td>
                   </tr>
                 `;
@@ -222,16 +222,16 @@ function filterUpload() {
                     htmlCode += `
                   <tr>
                     <td>
-                      <a href="./code">${item.function}</a>
+                      <a href="./code?func=${item.function}">${item.function}</a>
                     </td>
                     <td>
-                      <a href="./code">${item.is_vulnerable}</a>
+                      <a href="./code?func=${item.function}">${item.is_vulnerable}</a>
                     </td>
                     <td>
-                      <a href="./code">${item.vulnerability}</a>
+                      <a href="./code?func=${item.function}">${item.vulnerability}</a>
                     </td>
                     <td class="text-center">
-                      <a href="./code">${item.impact}</a>
+                      <a href="./code?func=${item.function}">${item.impact}</a>
                     </td>
                   </tr>
                 `;
@@ -309,16 +309,16 @@ function filterInjection() {
                     htmlCode += `
                   <tr>
                     <td>
-                      <a href="./code">${item.function}</a>
+                      <a href="./code?func=${item.function}">${item.function}</a>
                     </td>
                     <td>
-                      <a href="./code">${item.is_vulnerable}</a>
+                      <a href="./code?func=${item.function}">${item.is_vulnerable}</a>
                     </td>
                     <td>
-                      <a href="./code">${item.vulnerability}</a>
+                      <a href="./code?func=${item.function}">${item.vulnerability}</a>
                     </td>
                     <td class="text-center">
-                      <a href="./code">${item.impact}</a>
+                      <a href="./code?func=${item.function}">${item.impact}</a>
                     </td>
                   </tr>
                 `;
@@ -389,16 +389,16 @@ function searchFilePath(searchWord) {
                     htmlCode += `
                   <tr>
                     <td>
-                      <a href="./code">${item.function}</a>
+                      <a href="./code?func=${item.function}">${item.function}</a>
                     </td>
                     <td>
-                      <a href="./code">${item.is_vulnerable}</a>
+                      <a href="./code?func=${item.function}">${item.is_vulnerable}</a>
                     </td>
                     <td>
-                      <a href="./code">${item.vulnerability}</a>
+                      <a href="./code?func=${item.function}">${item.vulnerability}</a>
                     </td>
                     <td class="text-center">
-                      <a href="./code">${item.impact}</a>
+                      <a href="./code?func=${item.function}">${item.impact}</a>
                     </td>
                   </tr>
                 `;
@@ -469,16 +469,16 @@ function searchFunction(searchWord) {
                     htmlCode += `
                   <tr>
                     <td>
-                      <a href="./code">${item.function}</a>
+                      <a href="./code?func=${item.function}">${item.function}</a>
                     </td>
                     <td>
-                      <a href="./code">${item.is_vulnerable}</a>
+                      <a href="./code?func=${item.function}">${item.is_vulnerable}</a>
                     </td>
                     <td>
-                      <a href="./code">${item.vulnerability}</a>
+                      <a href="./code?func=${item.function}">${item.vulnerability}</a>
                     </td>
                     <td class="text-center">
-                      <a href="./code">${item.impact}</a>
+                      <a href="./code?func=${item.function}">${item.impact}</a>
                     </td>
                   </tr>
                 `;
@@ -502,12 +502,8 @@ function search() {
     const searchWord = document.getElementById('search-bar').value;
 
     if (searchWord.endsWith('.php')) {
-        window.onload = function () {
-            searchFilePath(searchWord);
-        }
+        searchFilePath(searchWord);
     } else {
-        window.onload = function () {
-            searchFunction(searchWord);
-        }
+        searchFunction(searchWord);
     }
 }
