@@ -6,6 +6,7 @@ from flask_restx import Api, Resource, fields, reqparse
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import IntegrityError
 from collections import defaultdict
+import json
 
 db = SQLAlchemy()
 from models import *
@@ -36,6 +37,7 @@ def check_php_installation():
 def create_app():
     import openai
     from sqlalchemy import func
+    from flask_migrate import Migrate
     app = Flask(__name__)
     CORS(app)
 
@@ -44,6 +46,7 @@ def create_app():
 
     # Initialize SQLAlchemy with your Flask app
     db.init_app(app)
+    migrate = Migrate(app, db)
 
     # The rest of your app setup goes here
     with app.app_context():
@@ -474,7 +477,7 @@ def create_app():
         dataset_input = api.model('DatasetInput', {
             'plugin_name': fields.String(required=True, description='Plugin name'),
             'function_name': fields.String(required=True, description='Function name'),
-            'json_data': fields.String(required=True, description='JSON data'),
+            'code': fields.String(required=True, description='JSON data'),
             'jsonl_data': fields.String(required=True, description='JSONL data')
         })
 
@@ -500,7 +503,7 @@ def create_app():
                     'id': dataset.id,
                     'plugin_name': dataset.plugin_name,
                     'function_name': dataset.function_name,
-                    'json_data': dataset.json_data,
+                    'json_data': dataset.code,
                     'jsonl_data': dataset.jsonl_data,
                     'created_at': dataset.created_at.strftime('%Y-%m-%dT%H:%M:%S')  # Format datetime as string
                 }
@@ -518,7 +521,7 @@ def create_app():
             new_dataset = Dataset(
                 plugin_name=args['plugin_name'],
                 function_name=args['function_name'],
-                json_data=args['json_data'],
+                code=args['code'],
                 jsonl_data=args['jsonl_data']
             )
 
@@ -531,12 +534,13 @@ def create_app():
                 'id': new_dataset.id,
                 'plugin_name': new_dataset.plugin_name,
                 'function_name': new_dataset.function_name,
-                'json_data': new_dataset.json_data,
+                'code': new_dataset.code,
                 'jsonl_data': new_dataset.jsonl_data,
                 'created_at': new_dataset.created_at.strftime('%Y-%m-%dT%H:%M:%S')  # Format datetime as string
             }
 
             return make_response(jsonify({'dataset': dataset_dict}), 201)  # 201 Created 상태 코드
+
 
     @api.route('/api/openai/llms')
     class api_model_list(Resource):
@@ -558,7 +562,8 @@ def create_app():
     @api.route('/api/openai/finetune')
     class FinetuneResource(Resource):
         apiModel_finetune = api.model('FinetuneInput', {
-            'model': fields.String(required=True, description='파인튜닝 베이스 모델')
+            'model': fields.String(required=True, description='파인튜닝 베이스 모델'),
+            'results_ids': fields.List(fields.Integer, required=True, description='Results의 id 리스트')
         })
 
         @api.doc(params={'sort_by_created_at': 'Sort datasets by created_at (asc or desc)'})
@@ -574,27 +579,79 @@ def create_app():
         @api.expect(apiModel_finetune)
         def post(self):
             '''
-            Finetune 실행
+            results_ids에 대한 Finetune 실행 / Dataset DB 업데이트
             '''
+
             data = request.get_json()
             llm_model = data.get('model')
+            results_ids = data.get('results_ids')
+
+            if results_ids is None:
+                return make_response(jsonify({'error': 'results_ids is missing or None'}), 400)
+
+            # 현재 시간을 기반으로한 타임스탬프 생성
+            timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
+
+            # 결과 데이터 생성
+            result_data_list = []
+
+            for results_id in results_ids:
+                result_data = Result.query.get(results_id)
+                file_data = db.session.query(File.plugin_name).filter_by(file_path=result_data.file_path).first()
+
+                dataset = Dataset(
+                    plugin_name=file_data.plugin_name,
+                    code=result_data.code,
+                    function_name=result_data.function,
+                    created_at=result_data.created_at,
+                    further_learning=False,
+                    vulnerability=result_data.vulnerability
+                )
+                db.session.add(dataset)
+
+                # 결과 데이터 생성
+                result_data_json = {
+                    "messages": [
+                        {"role": "system", "content": "You're a senior information security professional doing code reviews. Always answer in JSON only."},
+                        {"role": "user", "content": result_data.code},
+                        {"role": "assistant", "content": f"{{\"vuln\": true, \"type\": \"{result_data.vulnerability}\", \"reason\": \"{result_data.false_positive_reason}\"}}"}
+                    ]
+                }
+                json_data = json.dumps(result_data_json)
+                result_data_list.append(json_data)
+
+                # Dataset 모델의 jsonl_data에도 데이터 저장
+                dataset.jsonl_data = json_data
+
+            db.session.commit()
+
+            # 결과 데이터를 JSONL 파일에 저장
+            file_path = f"./datasets/dataset_{timestamp}.jsonl"
+            with open(file_path, 'w', encoding='utf-8') as file:
+                for result_data_json in result_data_list:
+                    file.write(result_data_json + '\n')
+
+            
+
+
+
             settings = Setting.query.first()
             api_key = settings.api_key
             openai.api_key = api_key
 
             print(llm_model)
             file_create = openai.File.create(
-                file=open("./learning/dataset.jsonl", "rb"),
+                file=open(f"./datasets/dataset_{timestamp}.jsonl", "rb"),
                 purpose="fine-tune"
             )
             print(file_create)
-            finetune_job = openai.FineTuningJob.create(
-                training_file=file_create.get("id"),
-                model="gpt-3.5-turbo-1106",
-                suffix="vulscan"
-            )
-            print(finetune_job)
-            return make_response(jsonify(finetune_job))
+            # finetune_job = openai.FineTuningJob.create(
+            #     training_file=file_create.get("id"),
+            #     model="gpt-3.5-turbo-1106",
+            #     suffix="vulscan"
+            # )
+            # print(finetune_job)
+            return make_response(jsonify(), 200)
 
     return app
 
