@@ -6,6 +6,8 @@ from langchain.chat_models import ChatOpenAI
 from langchain.output_parsers import OutputFixingParser
 from langchain.output_parsers import PydanticOutputParser
 from langchain.prompts import ChatPromptTemplate
+from app import db
+from models import *
 
 load_dotenv()
 
@@ -24,7 +26,10 @@ def ask_chat_gpt(prompt_path: str, function_path: str, scan_result: object) -> j
     with open(prompt_path, "r", encoding='utf-8') as f:
         template: str = f.read()
 
-    chat_model = ChatOpenAI(model_name="ft:gpt-3.5-turbo-1106:personal:vulscan:8JJ4Yhtz", temperature=0.0, request_timeout=30)
+    db_setting = Setting.query.filter_by(id=1).first()
+    llm_model = db_setting.model
+
+    chat_model = ChatOpenAI(model_name=llm_model, temperature=0.0, request_timeout=30)
     pydantic_parser = PydanticOutputParser(pydantic_object=scan_result)
     new_parser = OutputFixingParser.from_llm(parser=pydantic_parser, llm=chat_model)
     format_instructions = pydantic_parser.get_format_instructions()

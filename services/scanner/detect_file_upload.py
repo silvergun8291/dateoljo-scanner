@@ -9,7 +9,7 @@ from ..utils import chatbot_utils
 class ScanResult(BaseModel):
     function: str = Field(description="Name of the function where the vulnerability occurs")
     is_file_upload: bool = Field(description="Whether the code is capable of uploading files")
-
+    # is_sql: bool = Field(description="Whether the code performs SQL query operations")
 
 def get_token_length(question: str) -> int:
     encoding = tiktoken.encoding_for_model("ft:gpt-3.5-turbo-1106:personal:vulscan:8JJ4Yhtz")
