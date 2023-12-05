@@ -293,7 +293,9 @@ def create_app():
             'filter_by_function': 'Filter(==) results by function',
             'is_vulnerable': 'Filter results by vulnerability status (true or false)',
             'recent': 'Whether to load only recent scanning data (true or false)',
-            'plugin_name': 'Filter results by plugin_name'
+            'plugin_name': 'Filter(==) results by plugin_name',
+            'further_learning': 'Filter results by further_learning (true or false)'
+            
         })
         def get(self):
             # 파라미터 설정
@@ -310,6 +312,7 @@ def create_app():
             parser.add_argument('sort_by_impact', type=str, help='Sort results by impact (asc or desc)')
             parser.add_argument('recent', type=str, help='Whether to load only recent scanning data (true or false)')
             parser.add_argument('plugin_name', type=str, help='Filter results by plugin_name')
+            parser.add_argument('further_learning', type=str, help='Filter results by further_learning (true or false)')
             args = parser.parse_args()
 
             query = Result.query
@@ -345,6 +348,11 @@ def create_app():
                 query = query.filter(Result.vulnerability == args['filter_by_vulnerability']) # 특정 취약점만 보기 (완전히 같아야 함)
             if args['filter_by_function']:
                 query = query.filter(Result.function == args['filter_by_function']) # 특정 함수만 보기 (완전히 같아야 함)
+            if args.get('further_learning'):
+                if args.get('further_learning', '').lower() == 'true':
+                    query = query.filter(Result.further_learning.is_(True))
+                elif args.get('further_learning', '').lower() == 'false':
+                    query = query.filter(Result.further_learning.is_(False))
 
 
 
