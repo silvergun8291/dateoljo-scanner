@@ -167,7 +167,7 @@ def create_app():
                 existing_setting.report_storage_location = data['report_storage_location']
 
             # 추가 학습 기능이 전달되면 업데이트
-            if 'further_learning' in data and data['further_learning']:
+            if 'further_learning' in data:
                 existing_setting.further_learning = data['further_learning']
 
             try:
