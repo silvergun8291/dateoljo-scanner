@@ -1,3 +1,5 @@
+fetch()
+
 type = ["primary", "info", "success", "warning", "danger"];
 
 demo = {
@@ -423,6 +425,7 @@ demo = {
                     pointHoverRadius: 4,
                     pointHoverBorderWidth: 15,
                     pointRadius: 4,
+                    // Expense Graph Data
                     data: [80, 100, 70, 80, 120, 80]
                 }
             ]
@@ -445,7 +448,7 @@ demo = {
         gradientStroke.addColorStop(0, "rgba(66,134,121,0)"); //green colors
 
         var data = {
-            labels: ["JUL", "AUG", "SEP", "OCT", "NOV"],
+            labels: ["JUL", "AUG", "SEP", "OCT", "NOV", "DEC"],
             datasets: [
                 {
                     label: "My First dataset",
@@ -462,7 +465,8 @@ demo = {
                     pointHoverRadius: 4,
                     pointHoverBorderWidth: 15,
                     pointRadius: 4,
-                    data: [90, 27, 60, 12, 80]
+                    // Progess Grpah Data
+                    data: [90, 27, 60, 12, 80, 60]
                 }
             ]
         };
@@ -487,7 +491,8 @@ demo = {
             "NOV",
             "DEC"
         ];
-        var chart_data = [100, 70, 90, 70, 85, 60, 75, 60, 90, 80, 110, 100];
+        // Utilization Graph Data
+        var chart_data = [10, 15, 7, 50, 30, 27, 40, 54, 41, 12, 0, 23];
 
         var ctx = document.getElementById("chartBig1").getContext("2d");
 
@@ -552,6 +557,7 @@ demo = {
 
         $("#2").click(function() {
             var chart_data = [
+                // Utilization Graph y
                 60,
                 80,
                 65,
@@ -586,7 +592,7 @@ demo = {
                 display: false
             },
             data: {
-                labels: ["USA", "GER", "AUS", "UK", "RO", "BR"],
+                labels: ["JUL", "AUG", "SEP", "OCT", "NOV", "DEC"],
                 datasets: [
                     {
                         label: "Countries",
@@ -597,6 +603,7 @@ demo = {
                         borderWidth: 2,
                         borderDash: [],
                         borderDashOffset: 0.0,
+                        // Vulnerability Graph Data
                         data: [53, 20, 10, 80, 100, 45]
                     }
                 ]

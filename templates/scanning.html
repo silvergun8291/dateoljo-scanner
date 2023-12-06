@@ -61,6 +61,12 @@
                     </a>
                 </li>
                 <li>
+                    <a href="./prompt">
+                        <i class="tim-icons icon-triangle-right-17"></i>
+                        <p>Prompt</p>
+                    </a>
+                </li>
+                <li>
                     <a href="./storage">
                         <i class="tim-icons icon-app"></i>
                         <p>Storage</p>
@@ -78,6 +84,11 @@
                         <p>Further Learning</p>
                     </a>
                 </li>
+                <li>
+                    <a href="./dataset">
+                        <i class="tim-icons icon-chart-bar-32"></i>
+                        <p>Dataset</p>
+                    </a>
                 <li>
                     <a href="./settings">
                         <i class="tim-icons icon-settings-gear-63"></i>
@@ -134,7 +145,8 @@
         <div class="content" style="display: flex; justify-content: center;">
             <div class="row" style="display: flex; flex-direction: column; align-items: center;">
                 <!-- 로딩 애니메이션 요소 -->
-                <div id="loading" style="display: none;">Loading...</div>
+                <div id="loading" style="display: none; font-size: 20px;">A scanning task has been added to the queue.
+                </div>
                 <span
                         style="font-family: Kanit; color: #FFFFFF; font-weight: 550; margin-top: 30px; font-size: 45px;">WordPress
                         Vulnerability Scanner</span>
@@ -161,7 +173,7 @@
 
                 <div class="input-group" style="display: flex; align-items: center;">
                     <input id="plugin-path-input" type="text" class="input-scan"
-                           style="height: 50px; width: 600px; margin-left: 30px">
+                           style="height: 50px; width: 600px; margin-left: 30px" placeholder="C:\Users\wp\plugin">
                     <button id="scan-btn" type="submit" class="btn btn-fill btn-primary" style="height: 50px;"
                             onclick="scan()">SCAN
                     </button>

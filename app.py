@@ -96,6 +96,14 @@ def create_app():
     def web_storage():
         return render_template('storage.html')
 
+    @app.route('/dataset')
+    def web_dataset():
+        return render_template('dataset.html')
+
+    @app.route('/prompt')
+    def web_prompt():
+        return render_template('prompt.html')
+
     @api.route('/api/vul-scan')
     class api_scanning(Resource):
         @api.expect(apiModel_scanning)
