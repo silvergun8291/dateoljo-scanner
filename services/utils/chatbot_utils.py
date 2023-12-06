@@ -12,7 +12,7 @@ from models import *
 load_dotenv()
 
 def get_token_length(question: str) -> int:
-    encoding = tiktoken.encoding_for_model("ft:gpt-3.5-turbo-1106:personal:vulscan:8JJ4Yhtz")
+    encoding = tiktoken.encoding_for_model("gpt-3.5-turbo-1106")
     
     token_count = len(encoding.encode(question))
 
