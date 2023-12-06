@@ -59,7 +59,8 @@ def create_app():
         'api_key': fields.String(description='API 키'),
         'model': fields.String(description='LLM 이름'),
         'report_storage_location': fields.String(description='보고서 저장 위치'),
-        'further_learning': fields.Boolean(description='추가 학습 기능 켜기/끄기')
+        'further_learning': fields.Boolean(description='추가 학습 기능 켜기/끄기'),
+        'prompt': fields.String(description='프롬프트 설정')
     })
 
     apiModel_scanning = api.model('스캐닝 요청 API 모델', {
@@ -130,7 +131,8 @@ def create_app():
                 'api_key': existing_setting.api_key,
                 'model': existing_setting.model,
                 'report_storage_location': existing_setting.report_storage_location,
-                'further_learning': existing_setting.further_learning
+                'further_learning': existing_setting.further_learning,
+                'prompt': existing_setting.prompt
             }
 
             return make_response(jsonify(settings_data), 200)
@@ -169,6 +171,10 @@ def create_app():
             # 추가 학습 기능이 전달되면 업데이트
             if 'further_learning' in data:
                 existing_setting.further_learning = data['further_learning']
+            
+            # Prompt 전달 시 업데이트
+            if 'prompt' in data and data['prompt']:
+                existing_setting.prompt = data['prompt']
 
             try:
                 db.session.commit()
