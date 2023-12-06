@@ -109,13 +109,14 @@
                 </button>
                 <div class="collapse navbar-collapse" id="navigation">
                     <ul class="navbar-nav ml-auto">
-                        <li class="search-bar input-group">
-                            <button class="btn btn-link" id="search-button" data-toggle="modal"
-                                    data-target="#searchModal">
-                                <i class="tim-icons icon-zoom-split"></i>
-                                <span class="d-lg-none d-md-block">Search</span>
+                        <form class="form-inline ml-auto">
+                            <div class="form-group no-border">
+                                <input id="search-bar" type="text" class="form-control" placeholder="Search">
+                            </div>
+                            <button id="search-btn" type="submit" class="btn btn-link btn-icon btn-round">
+                                <i class="tim-icons icon-zoom-split" onclick="search()"></i>
                             </button>
-                        </li>
+                        </form>
                         <li class="dropdown nav-item">
                             <a href="#" class="dropdown-toggle nav-link" data-toggle="dropdown">
                                 <div class="photo">
@@ -137,19 +138,6 @@
                 </div>
             </div>
         </nav>
-        <div class="modal modal-search fade" id="searchModal" tabindex="-1" role="dialog"
-             aria-labelledby="searchModal" aria-hidden="true">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <input type="text" class="form-control" id="inlineFormInputGroup" placeholder="SEARCH"/>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <i class="tim-icons icon-simple-remove"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
         <!-- End Navbar -->
         <div class="content">
             <div class="row">
@@ -160,295 +148,37 @@
 
                     <br/>
 
-                    <div class="col-md-12">
-                        <div class="card card-plain">
-                            <div class="card-header">
-                                <h4 class="card-title" style="font-weight: 520">
-                                    2023-11-28
-                                </h4>
-                                <p class="category" style="font-weight: 520">
-                                    advanced-uploader
-                                </p>
-                            </div>
-                            <div class="card-body">
-                                <div class="table-responsive">
-                                    <table class="table tablesorter table-group1" id="">
-                                        <thead class="text-primary">
-                                        <tr>
-                                            <th>
-                                                <div class="form-check">
-                                                    <label class="form-check-label">
-                                                        <input id="thead_checkbox" class="form-check-input"
-                                                               type="checkbox" value="" onclick="allCheck()"/>
-                                                        <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                    </label>
-                                                </div>
-                                            </th>
-                                            <th>function</th>
-                                            <th>vulnerable</th>
-                                            <th>Vulnerability</th>
-                                            <th class="text-center">Correct</th>
-                                        </tr>
-                                        </thead>
-                                        <tbody>
-                                        <tr>
-                                            <td>
-                                                <div class="form-check">
-                                                    <label class="form-check-label">
-                                                        <input id="tbody_checkbox" class="form-check-input"
-                                                               type="checkbox" value=""/>
-                                                        <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                    </label>
-                                                </div>
-                                            </td>
-                                            <td><a href="./code">adv_upload_add_file</a></td>
-                                            <td><a href="./code">True</a></td>
-                                            <td><a href="./code">File Upload</a></td>
-                                            <td class="text-center"><a href="./code">High</a></td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div class="form-check">
-                                                    <label class="form-check-label">
-                                                        <input id="tbody_checkbox" class="form-check-input"
-                                                               type="checkbox" value=""/>
-                                                        <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                    </label>
-                                                </div>
-                                            </td>
-                                            <td>adv_upload_dropzone</td>
-                                            <td>True</td>
-                                            <td>Path Traversal</td>
-                                            <td class="text-center">Middle</td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div class="form-check">
-                                                    <label class="form-check-label">
-                                                        <input id="tbody_checkbox" class="form-check-input"
-                                                               type="checkbox" value=""/>
-                                                        <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                    </label>
-                                                </div>
-                                            </td>
-                                            <td>adv_file_upload_attachment_image_src</td>
-                                            <td>True</td>
-                                            <td>File Upload</td>
-                                            <td class="text-center">High</td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div class="form-check">
-                                                    <label class="form-check-label">
-                                                        <input id="tbody_checkbox" class="form-check-input"
-                                                               type="checkbox" value=""/>
-                                                        <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                    </label>
-                                                </div>
-                                            </td>
-                                            <td>adv_file_upload_show_attachment_thumb</td>
-                                            <td>False</td>
-                                            <td>File Upload</td>
-                                            <td class="text-center">None</td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div class="form-check">
-                                                    <label id="tbody_checkbox" class="form-check-label">
-                                                        <input id="tbody_checkbox" class="form-check-input"
-                                                               type="checkbox" value=""/>
-                                                        <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                    </label>
-                                                </div>
-                                            </td>
-                                            <td>adv_file_upload_validate_destination</td>
-                                            <td>True</td>
-                                            <td>Cross Site Scritping</td>
-                                            <td class="text-center">Low</td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div class="form-check">
-                                                    <label class="form-check-label">
-                                                        <input id="tbody_checkbox" class="form-check-input"
-                                                               type="checkbox" value=""/>
-                                                        <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                    </label>
-                                                </div>
-                                            </td>
-                                            <td>adv_file_upload_setting_prog</td>
-                                            <td>True</td>
-                                            <td>Cross Site Scripting</td>
-                                            <td class="text-center">Low</td>
-                                        </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-12">
-                        <div class="card card-plain">
-                            <div class="card-header">
-                                <h4 class="card-title" style="font-weight: 520">
-                                    2023-11-27
-                                </h4>
-                                <p class="category" style="font-weight: 520">
-                                    wp-child-theme-generator
-                                </p>
-                            </div>
-                            <div class="card-body">
-                                <div class="table-responsive">
-                                    <table class="table tablesorter table-group2" id="">
-                                        <thead class="text-primary">
-                                        <tr>
-                                            <th>
-                                                <div class="form-check">
-                                                    <label class="form-check-label">
-                                                        <input class="form-check-input" type="checkbox"
-                                                               value=""/>
-                                                        <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                    </label>
-                                                </div>
-                                            </th>
-                                            <th>function</th>
-                                            <th>vulnerable</th>
-                                            <th>Vulnerability</th>
-                                            <th class="text-center">Correct</th>
-                                        </tr>
-                                        </thead>
-                                        <tbody>
-                                        <tr>
-                                            <td>
-                                                <div class="form-check">
-                                                    <label class="form-check-label">
-                                                        <input class="form-check-input" type="checkbox"
-                                                               value=""/>
-                                                        <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                    </label>
-                                                </div>
-                                            </td>
-                                            <td><a href="./code">adv_upload_add_file</a></td>
-                                            <td><a href="./code">True</a></td>
-                                            <td><a href="./code">File Upload</a></td>
-                                            <td class="text-center"><a href="./code">High</a></td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div class="form-check">
-                                                    <label class="form-check-label">
-                                                        <input class="form-check-input" type="checkbox"
-                                                               value=""/>
-                                                        <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                    </label>
-                                                </div>
-                                            </td>
-                                            <td>adv_upload_dropzone</td>
-                                            <td>True</td>
-                                            <td>Path Traversal</td>
-                                            <td class="text-center">Middle</td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div class="form-check">
-                                                    <label class="form-check-label">
-                                                        <input class="form-check-input" type="checkbox"
-                                                               value=""/>
-                                                        <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                    </label>
-                                                </div>
-                                            </td>
-                                            <td>adv_file_upload_attachment_image_src</td>
-                                            <td>True</td>
-                                            <td>File Upload</td>
-                                            <td class="text-center">High</td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div class="form-check">
-                                                    <label class="form-check-label">
-                                                        <input class="form-check-input" type="checkbox"
-                                                               value=""/>
-                                                        <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                    </label>
-                                                </div>
-                                            </td>
-                                            <td>adv_file_upload_show_attachment_thumb</td>
-                                            <td>False</td>
-                                            <td>File Upload</td>
-                                            <td class="text-center">None</td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div class="form-check">
-                                                    <label class="form-check-label">
-                                                        <input class="form-check-input" type="checkbox"
-                                                               value=""/>
-                                                        <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                    </label>
-                                                </div>
-                                            </td>
-                                            <td>adv_file_upload_validate_destination</td>
-                                            <td>True</td>
-                                            <td>Cross Site Scritping</td>
-                                            <td class="text-center">Low</td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div class="form-check">
-                                                    <label class="form-check-label">
-                                                        <input class="form-check-input" type="checkbox"
-                                                               value=""/>
-                                                        <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                    </label>
-                                                </div>
-                                            </td>
-                                            <td>adv_file_upload_setting_prog</td>
-                                            <td>True</td>
-                                            <td>Cross Site Scripting</td>
-                                            <td class="text-center">Low</td>
-                                        </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
+                    <div id="table-div" class="col-md-12">
+
                     </div>
                 </div>
 
                 <br>
 
-                <button type="submit" class="btn btn-fill btn-primary">
-                    further Learning
-                </button>
+                <div class="row">
+                    <div class="col">
+                        <div class="form-group d-flex align-items-center">
+                            <div class="dropdown w-100">
+                                <button id="select-model" class="btn btn-secondary dropdown-toggle"
+                                        type="button" data-toggle="dropdown" aria-haspopup="true"
+                                        aria-expanded="false" style="height: 55px;">
+                                    Select Model
+                                </button>
+                                <div id="model" class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-fill btn-primary btn-block text-nowrap"
+                                    style="height: 55px;" onclick="fineTuning()">
+                                further Learning
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
         <footer class="footer">
@@ -597,185 +327,6 @@
 
 <script>
     window.addEventListener('DOMContentLoaded', function () {
-        fetch('http://127.0.0.1:5000/datasets')
-            .then(response => response.json())
-            .then(data => {
-                idx = 1;
-
-                data.forEach(function (item) {
-                    let html = `
-                        <div class="col-md-12">
-                            <div class="card card-plain">
-                                <div class="card-header">
-                                    <h4 class="card-title" style="font-weight: 520">
-                                        ${item.date}
-                                    </h4>
-                                    <p class="category" style="font-weight: 520">
-                                        ${item.plugin_name}
-                                    </p>
-                                </div>
-                                <div class="card-body">
-                                    <div class="table-responsive">
-                                        <table class="table tablesorter table-group${idx}" id="">
-                                            <thead class="text-primary">
-                                                <tr>
-                                                    <th>
-                                                        <div class="form-check">
-                                                            <label class="form-check-label">
-                                                                <input id="thead_checkbox" class="form-check-input"
-                                                                    type="checkbox" value="" onclick="allCheck()" />
-                                                                <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                            </label>
-                                                        </div>
-                                                    </th>
-                                                    <th>function</th>
-                                                    <th>vulnerable</th>
-                                                    <th>Vulnerability</th>
-                                                    <th class="text-center">Correct</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td>
-                                                        <div class="form-check">
-                                                            <label class="form-check-label">
-                                                                <input id="tbody_checkbox" class="form-check-input"
-                                                                    type="checkbox" value="" />
-                                                                <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                            </label>
-                                                        </div>
-                                                    </td>
-                                                    <td><a href="./code">${item.function_name}</a></td>
-                                                    <td><a href="./code">${item.vulnerable}</a></td>
-                                                    <td><a href="./code">${item.vulnerability}</a></td>
-                                                    <td class="text-center"><a href="./code">${item.is_correct}</a></td>
-                                                </tr>
-                                                <tr>
-                                                    <td>
-                                                        <div class="form-check">
-                                                            <label class="form-check-label">
-                                                                <input id="tbody_checkbox" class="form-check-input"
-                                                                    type="checkbox" value="" />
-                                                                <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                            </label>
-                                                        </div>
-                                                    </td>
-                                                    <td>adv_upload_dropzone</td>
-                                                    <td>True</td>
-                                                    <td>Path Traversal</td>
-                                                    <td class="text-center">Middle</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>
-                                                        <div class="form-check">
-                                                            <label class="form-check-label">
-                                                                <input id="tbody_checkbox" class="form-check-input"
-                                                                    type="checkbox" value="" />
-                                                                <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                            </label>
-                                                        </div>
-                                                    </td>
-                                                    <td>adv_file_upload_attachment_image_src</td>
-                                                    <td>True</td>
-                                                    <td>File Upload</td>
-                                                    <td class="text-center">High</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>
-                                                        <div class="form-check">
-                                                            <label class="form-check-label">
-                                                                <input id="tbody_checkbox" class="form-check-input"
-                                                                    type="checkbox" value="" />
-                                                                <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                            </label>
-                                                        </div>
-                                                    </td>
-                                                    <td>adv_file_upload_show_attachment_thumb</td>
-                                                    <td>False</td>
-                                                    <td>File Upload</td>
-                                                    <td class="text-center">None</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>
-                                                        <div class="form-check">
-                                                            <label id="tbody_checkbox" class="form-check-label">
-                                                                <input id="tbody_checkbox" class="form-check-input"
-                                                                    type="checkbox" value="" />
-                                                                <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                            </label>
-                                                        </div>
-                                                    </td>
-                                                    <td>adv_file_upload_validate_destination</td>
-                                                    <td>True</td>
-                                                    <td>Cross Site Scritping</td>
-                                                    <td class="text-center">Low</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>
-                                                        <div class="form-check">
-                                                            <label class="form-check-label">
-                                                                <input id="tbody_checkbox" class="form-check-input"
-                                                                    type="checkbox" value="" />
-                                                                <span class="form-check-sign">
-                                                                    <span class="check"></span>
-                                                                </span>
-                                                            </label>
-                                                        </div>
-                                                    </td>
-                                                    <td>adv_file_upload_setting_prog</td>
-                                                    <td>True</td>
-                                                    <td>Cross Site Scripting</td>
-                                                    <td class="text-center">Low</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        `;
-
-                    idx++;
-                })
-            });
-    });
-</script>
-
-<script>
-    window.addEventListener('DOMContentLoaded', function () {
-        fetch('http://127.0.0.1:5000/settings')
-            .then(response => response.json())
-            .then(data => {
-                const api_key = document.getElementById('api_key');
-                api_key.placeholder = data.api_key;
-
-                const select_model = document.getElementById('select_model');
-                select_model.textContent = data.model;
-
-                const save_report_input = document.getElementById('save_report');
-                save_report_input.placeholder = data.report_storage_location;
-
-                if (data.further_learning) {
-                    const on = document.getElementById('on');
-                    on.checked = true;
-                } else {
-                    const off = document.getElementById('off');
-                    off.checked = true;
-                }
-            });
-
         fetch('http://localhost:5000/api/settings')
             .then(response => response.json())
             .then(data => {
@@ -783,6 +334,9 @@
                     document.getElementById('sidebar-learning').style.display = 'none';
                 }
             });
+
+        showModel();
+        show();
     });
 </script>
 </body>

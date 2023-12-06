@@ -108,13 +108,14 @@
                 </button>
                 <div class="collapse navbar-collapse" id="navigation">
                     <ul class="navbar-nav ml-auto">
-                        <li class="search-bar input-group">
-                            <button class="btn btn-link" id="search-button" data-toggle="modal"
-                                    data-target="#searchModal">
-                                <i class="tim-icons icon-zoom-split"></i>
-                                <span class="d-lg-none d-md-block">Search</span>
+                        <form id="check" class="form-inline ml-auto">
+                            <div class="form-group no-border">
+                                <input id="search-bar" type="text" class="form-control" placeholder="Search">
+                            </div>
+                            <button id="search-btn" type="submit" class="btn btn-link btn-icon btn-round">
+                                <i class="tim-icons icon-zoom-split" onclick="search()"></i>
                             </button>
-                        </li>
+                        </form>
                         <li class="dropdown nav-item">
                             <a href="#" class="dropdown-toggle nav-link" data-toggle="dropdown">
                                 <div class="photo">
@@ -136,19 +137,6 @@
                 </div>
             </div>
         </nav>
-        <div class="modal modal-search fade" id="searchModal" tabindex="-1" role="dialog"
-             aria-labelledby="searchModal" aria-hidden="true">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <input type="text" class="form-control" id="inlineFormInputGroup" placeholder="SEARCH"/>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <i class="tim-icons icon-simple-remove"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
         <!-- End Navbar -->
         <div class="content">
             <div class="row">
@@ -160,68 +148,7 @@
                     <br/>
 
                     <div id="table-div" class="col-md-12">
-                        <div class="card card-plain">
-                            <div class="card-header">
-                                <h4 id="date" class="card-title" style="font-weight: 520">
-                                    2023-11-28
-                                </h4>
-                                <p id="plugin" class="category" style="font-weight: 520">
-                                    advanced-uploader
-                                </p>
-                            </div>
-                            <div class="card-body">
-                                <div class="table-responsive">
-                                    <table class="table tablesorter" id="">
-                                        <thead class="text-primary">
-                                        <tr>
-                                            <th>function</th>
-                                            <th>vulnerable</th>
-                                            <th>Vulnerability</th>
-                                            <th class="text-center">Correct</th>
-                                        </tr>
-                                        </thead>
-                                        <tbody>
-                                        <tr>
-                                            <td><a href="./code">adv_upload_add_file</a></td>
-                                            <td><a href="./code">True</a></td>
-                                            <td><a href="./code">File Upload</a></td>
-                                            <td class="text-center"><a href="./code">High</a></td>
-                                        </tr>
-                                        <tr>
-                                            <td>adv_upload_dropzone</td>
-                                            <td>True</td>
-                                            <td>Path Traversal</td>
-                                            <td class="text-center">Middle</td>
-                                        </tr>
-                                        <tr>
-                                            <td>adv_file_upload_attachment_image_src</td>
-                                            <td>True</td>
-                                            <td>File Upload</td>
-                                            <td class="text-center">High</td>
-                                        </tr>
-                                        <tr>
-                                            <td>adv_file_upload_show_attachment_thumb</td>
-                                            <td>False</td>
-                                            <td>File Upload</td>
-                                            <td class="text-center">None</td>
-                                        </tr>
-                                        <tr>
-                                            <td>adv_file_upload_validate_destination</td>
-                                            <td>True</td>
-                                            <td>Cross Site Scritping</td>
-                                            <td class="text-center">Low</td>
-                                        </tr>
-                                        <tr>
-                                            <td>adv_file_upload_setting_prog</td>
-                                            <td>True</td>
-                                            <td>Cross Site Scripting</td>
-                                            <td class="text-center">Low</td>
-                                        </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
+
                     </div>
                 </div>
             </div>
@@ -378,10 +305,9 @@
                     document.getElementById('sidebar-learning').style.display = 'none';
                 }
             });
+
+        show();
     });
-</script>
-<script>
-    show();
 </script>
 </body>
 

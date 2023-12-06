@@ -90,7 +90,7 @@ def save_result_to_db(file_path: str, function_path: str, output: json) -> None:
 
         # 스캔 결과를 DB에 저장
         new_result = Result(file_path=file_path, function=function_name, code=code, is_vulnerable=is_vulnerable,
-                            vulnerability=vulnerability, reason=reason, impact=impact, further_learning=False, is_correct=True)
+                            vulnerability=vulnerability, reason=reason, impact=impact, further_learning=False)
         db.session.add(new_result)
         db.session.commit()
 

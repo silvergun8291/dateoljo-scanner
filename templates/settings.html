@@ -108,13 +108,6 @@
                 </button>
                 <div class="collapse navbar-collapse" id="navigation">
                     <ul class="navbar-nav ml-auto">
-                        <li class="search-bar input-group">
-                            <button class="btn btn-link" id="search-button" data-toggle="modal"
-                                    data-target="#searchModal">
-                                <i class="tim-icons icon-zoom-split"></i>
-                                <span class="d-lg-none d-md-block">Search</span>
-                            </button>
-                        </li>
                         <li class="dropdown nav-item">
                             <a href="#" class="dropdown-toggle nav-link" data-toggle="dropdown">
                                 <div class="photo">
@@ -136,19 +129,6 @@
                 </div>
             </div>
         </nav>
-        <div class="modal modal-search fade" id="searchModal" tabindex="-1" role="dialog"
-             aria-labelledby="searchModal" aria-hidden="true">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <input type="text" class="form-control" id="inlineFormInputGroup" placeholder="SEARCH"/>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <i class="tim-icons icon-simple-remove"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
         <!-- End Navbar -->
         <div class="content">
             <div class="row">
@@ -162,7 +142,7 @@
                                 <div class="col-md-6 pr-md-1">
                                     <div class="form-group">
                                         <label>API Key</label>
-                                        <input id="api_key" type="text" class="form-control"
+                                        <input id="api-key" type="text" class="form-control"
                                                placeholder="sk-LABCDEFGHIGKJKDFJOAWKELKA"/>
                                     </div>
                                 </div>
@@ -172,7 +152,7 @@
                                     <div class="form-group">
                                         <label>LLM Model</label>
                                         <div class="dropdown w-100">
-                                            <button id="select_model" class="btn btn-secondary dropdown-toggle"
+                                            <button id="select-model" class="btn btn-secondary dropdown-toggle"
                                                     type="button" data-toggle="dropdown" aria-haspopup="true"
                                                     aria-expanded="false">
                                                 Select Model
@@ -383,10 +363,10 @@
         fetch('http://127.0.0.1:5000/api/settings')
             .then(response => response.json())
             .then(data => {
-                const api_key = document.getElementById('api_key');
+                const api_key = document.getElementById('api-key');
                 api_key.placeholder = data.api_key;
 
-                const select_model = document.getElementById('select_model');
+                const select_model = document.getElementById('select-model');
                 select_model.textContent = data.model;
 
                 const save_report_input = document.getElementById('save_report');
@@ -405,7 +385,7 @@
             .then(response => response.json())
             .then(data => {
                 const model = document.getElementById('model');
-                const selectModel = document.getElementById('select_model');
+                const selectModel = document.getElementById('select-model');
 
                 data.forEach(function (item) {
                     var paragraph = document.createElement('a');
