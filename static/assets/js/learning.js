@@ -234,19 +234,35 @@ function showModel() {
 }
 
 function selectModel(id) {
-    const model = document.getElementById('id').textContent;
+    const model = document.getElementById(id).textContent;
     const button = document.getElementById('select-model');
     button.textContent = model;
 }
 
-function fineTuning() {
+async function fineTuning() {
     const tableDiv = document.getElementById('table-div');
     const checkBoxes = tableDiv.querySelectorAll('#tbody_checkbox');
+    let funcArray = [];
     let idArray = [];
 
     checkBoxes.forEach((checkBox) => {
-        idArray.push(checkBox.id);
+        if (checkBox.checked) {
+            let parentRow = checkBox.closest('tr');
+            let firstLink = parentRow.querySelector('a');
+            let funcName = firstLink.textContent;
+
+            funcArray.push(funcName);
+        }
     });
+
+    for (let func of funcArray) {
+        let url = 'http://127.0.0.1:5000/api/results?is_vulnerable=true&recent=true&filter_by_function=' + func;
+        let response = await fetch(url);
+        let data = await response.json();
+        let firstKeyFirstItem = Object.values(data.results_by_plugin[0])[0][0];
+        let id = firstKeyFirstItem.id;
+        idArray.push(id);
+    }
 
     const model = document.getElementById('select-model').textContent;
     const url = 'http://127.0.0.1:5000/api/openai/finetune'
