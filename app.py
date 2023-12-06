@@ -672,7 +672,7 @@ def create_app():
                     code=result_data.code,
                     function_name=result_data.function,
                     created_at=result_data.created_at,
-                    further_learning=False,
+                    further_learning=True,
                     vulnerability=result_data.vulnerability
                 )
                 db.session.add(dataset)
@@ -690,6 +690,9 @@ def create_app():
 
                 # Dataset 모델의 jsonl_data에도 데이터 저장
                 dataset.jsonl_data = json_data
+
+                # Result 데이터의 further_learning을 True로 기록
+                result_data.further_learning = True
 
             db.session.commit()
 
@@ -719,7 +722,9 @@ def create_app():
             #     suffix="vulscan"
             # )
             # print(finetune_job)
-            return make_response(jsonify(), 200)
+
+
+            return make_response(jsonify("Fine Tuning Dataset uploaded successfully. Fine tuning is temporarily disabled."), 200)
 
     @api.route('/api/stat/usage/<int:year>')
     class ScannerUsageByMonth(Resource):
