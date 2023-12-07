@@ -549,7 +549,7 @@ def create_app():
                     'id': dataset.id,
                     'plugin_name': dataset.plugin_name,
                     'function_name': dataset.function_name,
-                    'json_data': dataset.code,
+                    'code': dataset.code,
                     'jsonl_data': dataset.jsonl_data,
                     'created_at': dataset.created_at.strftime('%Y-%m-%dT%H:%M:%S')  # Format datetime as string
                 }
