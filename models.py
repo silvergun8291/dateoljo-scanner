@@ -7,7 +7,8 @@ class Setting(db.Model):
     model = db.Column(db.String)
     report_storage_location = db.Column(db.String)
     further_learning = db.Column(db.Boolean)
-    prompt = db.Column(db.Text)
+    file_upload_prompt = db.Column(db.Text)
+    sql_injection_prompt = db.Column(db.Text)
 
     def to_dict(self):
         return {c.name: getattr(self, c.name) for c in self.__table__.columns}

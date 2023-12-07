@@ -61,7 +61,8 @@ def create_app():
         'model': fields.String(description='LLM 이름'),
         'report_storage_location': fields.String(description='보고서 저장 위치'),
         'further_learning': fields.Boolean(description='추가 학습 기능 켜기/끄기'),
-        'prompt': fields.String(description='프롬프트 설정')
+        'file_upload_prompt': fields.String(description='파일 업로드 탐지 프롬프트 설정'),
+        'sql_injection_prompt': fields.String(description='SQL 인젝션 프롬프트 설정')
     })
 
     apiModel_scanning = api.model('스캐닝 요청 API 모델', {
@@ -141,9 +142,9 @@ def create_app():
                 'model': existing_setting.model,
                 'report_storage_location': existing_setting.report_storage_location,
                 'further_learning': existing_setting.further_learning,
-                'prompt': existing_setting.prompt
+                'file_upload_prompt': existing_setting.file_upload_prompt,
+                'sql_injection_prompt': existing_setting.sql_injection_prompt
             }
-
             return make_response(jsonify(settings_data), 200)
 
         @api.expect(apiModel_settings)
@@ -182,8 +183,10 @@ def create_app():
                 existing_setting.further_learning = data['further_learning']
             
             # Prompt 전달 시 업데이트
-            if 'prompt' in data and data['prompt']:
-                existing_setting.prompt = data['prompt']
+            if 'file_upload_prompt' in data and data['file_upload_prompt']:
+                existing_setting.file_upload_prompt = data['file_upload_prompt']
+            if 'sql_injection_prompt' in data and data['sql_injection_prompt']:
+                existing_setting.sql_injection_prompt = data['sql_injection_prompt']
 
             try:
                 db.session.commit()
