@@ -70,9 +70,7 @@ def create_app():
         'api_key': fields.String(description='API 키'),
         'model': fields.String(description='LLM 이름'),
         'report_storage_location': fields.String(description='보고서 저장 위치'),
-        'further_learning': fields.Boolean(description='추가 학습 기능 켜기/끄기'),
-        'file_upload_prompt': fields.String(description='파일 업로드 탐지 프롬프트 설정'),
-        'sql_injection_prompt': fields.String(description='SQL 인젝션 프롬프트 설정')
+        'further_learning': fields.Boolean(description='추가 학습 기능 켜기/끄기')
     })
 
     apiModel_scanning = api.model('스캐닝 요청 API 모델', {
@@ -158,9 +156,7 @@ def create_app():
                 'api_key': existing_setting.api_key,
                 'model': existing_setting.model,
                 'report_storage_location': existing_setting.report_storage_location,
-                'further_learning': existing_setting.further_learning,
-                'file_upload_prompt': existing_setting.file_upload_prompt,
-                'sql_injection_prompt': existing_setting.sql_injection_prompt
+                'further_learning': existing_setting.further_learning
             }
             return make_response(jsonify(settings_data), 200)
 
