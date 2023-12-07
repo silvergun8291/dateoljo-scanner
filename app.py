@@ -777,7 +777,7 @@ def create_app():
                 .filter(func.extract('year', Scanning.created_at) == year) \
                 .group_by(func.extract('month', Scanning.created_at)).all()
 
-            return make_response(jsonify({'scanner_usage_by_month': [{'month': row[0], 'usage_count': row[1]} for row in result]}),200)
+            return make_response(jsonify([{'month': row[0], 'usage_count': row[1]} for row in result]), 200)
 
     @api.route('/api/stat/vuln')
     class VulnerabilitiesByMonth(Resource):

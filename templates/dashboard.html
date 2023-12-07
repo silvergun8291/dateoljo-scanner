@@ -150,16 +150,16 @@
                                     <h5 class="card-category">
                                         Utilization
                                     </h5>
-                                    <h2 class="card-title">
+                                    <h2 class="card-title" style="display: flex; align-items: center;">
                                         <i class="tim-icons icon-sound-wave"></i>
-                                        2023
+                                        <p id="year">2023</p>
                                     </h2>
                                 </div>
                             </div>
                         </div>
                         <div class="card-body">
                             <div class="chart-area">
-                                <canvas id="chartBig1"></canvas>
+                                <canvas id="utilization"></canvas>
                             </div>
                         </div>
                     </div>
@@ -170,14 +170,14 @@
                     <div class="card card-chart">
                         <div class="card-header">
                             <h5 class="card-category">Vulnerability</h5>
-                            <h3 class="card-title">
+                            <h3 class="card-title" style="display: flex; align-items: center;">
                                 <i class="tim-icons icon-chart-bar-32 text-info"></i>
-                                5
+                                <p id="vulnerability">5</p>
                             </h3>
                         </div>
                         <div class="card-body">
                             <div class="chart-area">
-                                <canvas id="CountryChart"></canvas>
+                                <canvas id="chartBarBlue"></canvas>
                             </div>
                         </div>
                     </div>
@@ -188,9 +188,9 @@
                             <h5 class="card-category">
                                 Expense
                             </h5>
-                            <h3 class="card-title">
+                            <h3 class="card-title" style="display: flex; align-items: center;">
                                 <i class="tim-icons icon-coins text-primary"></i>
-                                41.2 $
+                                <p id="expense">41.2 $</p>
                             </h3>
                         </div>
                         <div class="card-body">
@@ -204,16 +204,16 @@
                     <div class="card card-chart">
                         <div class="card-header">
                             <h5 class="card-category">
-                                Progress
+                                Performance
                             </h5>
-                            <h3 class="card-title">
+                            <h3 class="card-title" style="display: flex; align-items: center;">
                                 <i class="tim-icons icon-send text-success"></i>
-                                95%
+                                <p id="accuracy">60%</p>
                             </h3>
                         </div>
                         <div class="card-body">
                             <div class="chart-area">
-                                <canvas id="chartLineGreen"></canvas>
+                                <canvas id="chartBarGreen"></canvas>
                             </div>
                         </div>
                     </div>
@@ -246,7 +246,11 @@
 <!-- Control Center for Black Dashboard: parallax effects, scripts for the example pages etc -->
 <script src="../static/assets/js/black-dashboard.min.js?v=1.0.0"></script>
 <!-- Black Dashboard DEMO methods, don't include it in your project! -->
-<script src="../static/assets/js/chart.js"></script>
+<script src="../static/assets/js/utilization.js"></script>
+<script src="../static/assets/js/vulnerability.js"></script>
+<script src="../static/assets/js/expense.js"></script>
+<script src="../static/assets/js/accuracy.js"></script>
+
 <script>
     $(document).ready(function () {
         $().ready(function () {
@@ -382,6 +386,12 @@
                 }
             });
     });
+</script>
+<script>
+    utilization();
+    vulnerability();
+    expense();
+    accuracy();
 </script>
 </body>
 

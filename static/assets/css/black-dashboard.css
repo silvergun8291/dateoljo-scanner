@@ -2105,7 +2105,7 @@ pre code {
   background-color: #ffffff;
   border-color: rgba(50, 151, 211, 0.25);
   outline: 0;
-  box-shadow: none, none;
+  box-shadow: none;
 }
 
 .form-control::placeholder {
