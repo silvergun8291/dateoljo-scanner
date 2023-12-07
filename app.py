@@ -747,20 +747,34 @@ def create_app():
 
             return make_response(jsonify({'scanner_usage_by_month': [{'month': row[0], 'usage_count': row[1]} for row in result]}),200)
 
-    @api.route('/api/stat/vuln/<int:recent_months>')
+    @api.route('/api/stat/vuln')
     class VulnerabilitiesByMonth(Resource):
-        def get(self, recent_months):
-            # 최근 'recent_months' 개월 동안의 발견한 취약점 개수 달별 제공
+        def get(self):
             end_date = datetime.now()
-            start_date = end_date - relativedelta(months=recent_months-1) 
-            start_date = start_date.replace(day=1)  # 해당 월의 첫 날로 설정
+            start_date = end_date - relativedelta(months=6)
+            start_date = start_date.replace(day=1)
 
-            result = db.session.query(func.extract('month', Result.created_at).label('month'),
-                                    func.count(Result.id).label('vulnerability_count')) \
-                .filter(Result.created_at >= start_date, Result.created_at < start_date + relativedelta(months=recent_months)) \
-                .group_by(func.extract('month', Result.created_at)).all()
+            query = db.session.query(
+                    func.extract('year', Result.created_at).label('year'),
+                    func.extract('month', Result.created_at).label('month'),
+                    func.coalesce(func.count(Result.id), 0).label('vulnerability_count')
+                ) \
+                .filter(Result.created_at >= start_date, Result.created_at <= end_date) \
+                .group_by(func.extract('year', Result.created_at), func.extract('month', Result.created_at)).all()
 
-            return make_response(jsonify([{'month': row[0], 'vulnerability_count': row[1]} for row in result]), 200)
+            response_data = []
+            for year in range(start_date.year, end_date.year + 1):
+                for month in range(1, 13):
+                    result_entry = next((row for row in query if row[0] == year and row[1] == month), None)
+                    if result_entry is not None:
+                        response_data.append({'year': year, 'month': month, 'vulnerability_count': result_entry[2]})
+                    else:
+                        response_data.append({'year': year, 'month': month, 'vulnerability_count': 0})
+
+            # 최근 6개월 이내의 데이터만 필터링
+            response_data = [data for data in response_data if datetime(data['year'], data['month'], 1) >= start_date]
+
+            return make_response(jsonify(response_data), 200)
 
     return app
 
