@@ -125,6 +125,10 @@ def create_app():
     def web_prompt():
         return render_template('prompt.html')
 
+    @app.route('/model')
+    def web_model():
+        return render_template('model.html')
+
     @api.route('/api/vul-scan')
     class api_scanning(Resource):
         @api.expect(apiModel_scanning)
