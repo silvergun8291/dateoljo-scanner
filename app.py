@@ -7,7 +7,11 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import IntegrityError
 from collections import defaultdict
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, date
+from sqlalchemy import case, Float
+import calendar
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy import create_engine, func, and_, or_
 
 db = SQLAlchemy()
 from models import *
@@ -800,6 +804,74 @@ def create_app():
 
             return make_response(jsonify(response_data), 200)
     
+    # @api.route('/accuracy')
+    # class AccuracyResource(Resource):
+    #     def get(self):
+    #         # Calculate the date 7 months ago from today
+    #         current_date = datetime.now().replace(day=1)  # Set the day to 1 to get the first day of the current month
+    #         seven_months_ago = current_date - timedelta(days=7 * 30)
+
+    #         # Query correct counts for each month in the last 7 months
+    #         monthly_accuracy = []
+    #         for i in range(7):
+    #             # Calculate the first and last day of the current month
+    #             first_day = seven_months_ago.replace(day=1)
+    #             last_day = date(seven_months_ago.year, seven_months_ago.month, calendar.monthrange(seven_months_ago.year, seven_months_ago.month)[1])
+
+    #             correct_count = Result.query.filter(
+    #                 Result.is_correct == True,
+    #                 Result.created_at >= first_day,
+    #                 Result.created_at <= last_day
+    #             ).count()
+
+    #             total_count = Result.query.filter(
+    #                 Result.is_correct.isnot(None),
+    #                 Result.created_at >= first_day,
+    #                 Result.created_at <= last_day
+    #             ).count()
+
+    #             accuracy = correct_count / total_count if total_count > 0 else 0.0
+
+    #             monthly_accuracy.append({'start_date': first_day.strftime('%Y-%m-%d'), 'end_date': last_day.strftime('%Y-%m-%d'), 'accuracy': accuracy})
+
+    #             # Move to the previous month
+    #             seven_months_ago = first_day - timedelta(days=1)
+
+    #         # Reverse the list to have the results in chronological order
+    #         monthly_accuracy.reverse()
+
+    #         # Use jsonify to handle datetime serialization
+    #         return jsonify({'monthly_accuracy': monthly_accuracy})
+        
+    # @api.route('/api/stat/acc')
+    # class AccuracyByMonth(Resource):
+    #     def get(self):
+    #         end_date = datetime.now()
+    #         start_date = end_date - relativedelta(months=6)
+    #         start_date = start_date.replace(day=1)
+
+    #         query = db.session.query(
+    #                 func.extract('year', Result.created_at).label('year'),
+    #                 func.extract('month', Result.created_at).label('month'),
+    #                 func.coalesce(func.count(Result.id), 0).label('vulnerability_count')
+    #             ) \
+    #             .filter(Result.created_at >= start_date, Result.created_at <= end_date) \
+    #             .group_by(func.extract('year', Result.created_at), func.extract('month', Result.created_at)).all()
+
+    #         response_data = []
+    #         for year in range(start_date.year, end_date.year + 1):
+    #             for month in range(1, 13):
+    #                 result_entry = next((row for row in query if row[0] == year and row[1] == month), None)
+    #                 if result_entry is not None:
+    #                     response_data.append({'year': year, 'month': month, 'vulnerability_count': result_entry[2]})
+    #                 else:
+    #                     response_data.append({'year': year, 'month': month, 'vulnerability_count': 0})
+
+    #         # 최근 6개월 이내의 데이터만 필터링
+    #         response_data = [data for data in response_data if datetime(data['year'], data['month'], 1) >= start_date]
+
+    #         return make_response(jsonify(response_data), 200)
+    
 
 
 
@@ -876,6 +948,39 @@ def create_app():
             else:
                 # If the prompt with the specified ID is not found
                 return {'message': 'DB Error'}, 404
+            
+    @api.route('/api/stat/accuracy')
+    class AccuracyResource(Resource):
+        def get(self):
+            '''
+            월별 정확도 데이터 반환
+            '''
+            # is_correct가 있는 것만 필터링
+            filtered_results = Result.query.filter(Result.is_correct.isnot(None))
+
+            # 달별로 나누어 정확도 계산
+            monthly_accuracy = (
+                filtered_results
+                .group_by(func.strftime('%Y-%m', Result.created_at))
+                .with_entities(
+                    func.strftime('%Y', Result.created_at).label('year'),
+                    func.strftime('%m', Result.created_at).label('month'),
+                    (func.sum(func.cast(Result.is_correct, db.Float)) / func.count(Result.is_correct)).label('accuracy')
+                )
+            )
+
+            # 반환 데이터
+            results = []
+            for accuracy in monthly_accuracy:
+                results.append({
+                    'year': accuracy.year,
+                    'month': accuracy.month,
+                    'accuracy': accuracy.accuracy
+                })
+
+            # 4. 반환
+            return jsonify(results)
+
 
     return app
 
