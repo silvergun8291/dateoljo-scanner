@@ -691,11 +691,19 @@ def create_app():
                 db.session.add(dataset)
 
                 # 결과 데이터 생성
+                if result_data.is_correct is None:
+                    return make_response("Invalid Dataset", 400)
+                else:
+                    if result_data.is_correct:
+                        result_content = f"{{\"vuln\": {str(result_data.is_vulnerable and result_data.is_correct).lower()}, \"type\": \"{result_data.vulnerability}\"}}"
+                    else:
+                        result_content = f"{{\"vuln\": {str(result_data.is_vulnerable and result_data.is_correct).lower()}, \"type\": \"{result_data.vulnerability}\", \"reason\": \"{result_data.false_positive_reason}\"}}"
+
                 result_data_json = {
                     "messages": [
                         {"role": "system", "content": "You're a senior information security professional doing code reviews. Always answer in JSON only."},
                         {"role": "user", "content": result_data.code},
-                        {"role": "assistant", "content": f"{{\"vuln\": true, \"type\": \"{result_data.vulnerability}\", \"reason\": \"{result_data.false_positive_reason}\"}}"}
+                        {"role": "assistant", "content": result_content}
                     ]
                 }
                 json_data = json.dumps(result_data_json)
