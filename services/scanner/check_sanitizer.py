@@ -5,6 +5,8 @@ import tiktoken
 from langchain.pydantic_v1 import BaseModel, Field
 
 from ..utils import chatbot_utils
+from app import db
+from models import Prompt
 
 
 class ScanResult(BaseModel):
@@ -32,7 +34,7 @@ def delete_file_upload_and_variable(files_to_delete: list[str]) -> None:
 
 
 def check_sanitizer_in_file_upload(function_paths: list[str], variables_path: str) -> json:
-    prompt_path: str = "services/prompt/vulnerability.txt"
+    # prompt_path: str = "services/prompt/vulnerability.txt"
     target_file_path: str = "services/php/full_file_upload_code.php"
     function_paths.append(variables_path)
 
@@ -44,8 +46,11 @@ def check_sanitizer_in_file_upload(function_paths: list[str], variables_path: st
                 content = source_file.read()
             with open(target_file_path, 'a', encoding='utf-8') as target_file:
                 target_file.write(content + '\n')
+    
+    prompt_data = Prompt.query.first()
+    prompt = prompt_data.upload_vuln_detection
 
-    completed = chatbot_utils.ask_chat_gpt(prompt_path, target_file_path, ScanResult)
+    completed = chatbot_utils.ask_chat_gpt(prompt, target_file_path, ScanResult)
 
     delete_file_upload_and_variable(files_to_delete)
 

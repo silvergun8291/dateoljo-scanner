@@ -5,6 +5,9 @@ from langchain.pydantic_v1 import BaseModel, Field
 
 from ..utils import chatbot_utils
 
+from app import db
+from models import Prompt
+
 
 class ScanResult(BaseModel):
     function: str = Field(description="Name of the function where the vulnerability occurs")
@@ -33,9 +36,12 @@ def find_is_file_upload(result_json: json) -> bool:
 
 
 def detect_file_upload_feature(function_path: str) -> bool:
-    prompt_path: str = "services/prompt/file_upload.txt"
+    # prompt_path: str = "services/prompt/file_upload.txt"
 
-    result = chatbot_utils.ask_chat_gpt(prompt_path, function_path, ScanResult)
+    prompt_data = Prompt.query.first()
+    prompt = prompt_data.upload_func_classifier
+
+    result = chatbot_utils.ask_chat_gpt(prompt, function_path, ScanResult)
 
     try:
         parsed_data: json = json.loads(result)

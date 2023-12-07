@@ -23,8 +23,7 @@ def ask_chat_gpt(prompt_path: str, function_path: str, scan_result: object) -> j
     with open(function_path, "r", encoding='utf-8') as f:
         code: str = f.read()
 
-    with open(prompt_path, "r", encoding='utf-8') as f:
-        template: str = f.read()
+    template = prompt_path
 
     db_setting = Setting.query.filter_by(id=1).first()
     llm_model = db_setting.model
