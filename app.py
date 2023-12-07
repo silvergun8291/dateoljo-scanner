@@ -39,6 +39,7 @@ def create_app():
     import openai
     from sqlalchemy import func
     from flask_migrate import Migrate
+    from dateutil.relativedelta import relativedelta
     app = Flask(__name__)
     CORS(app)
 
@@ -257,6 +258,7 @@ def create_app():
     #                 'impact': 1,
     #                 'further_learning': False,
     #                 'is_correct': True,
+    #                 "created_at": datetime(2023, 6, 1, 12, 33, 45)
     #                 # 'created_at'은 기본값인 현재 날짜 및 시간 사용
     #             }
 
@@ -749,14 +751,16 @@ def create_app():
     class VulnerabilitiesByMonth(Resource):
         def get(self, recent_months):
             # 최근 'recent_months' 개월 동안의 발견한 취약점 개수 달별 제공
-            start_date = datetime.now() - timedelta(days=recent_months * 30)
+            end_date = datetime.now()
+            start_date = end_date - relativedelta(months=recent_months-1) 
+            start_date = start_date.replace(day=1)  # 해당 월의 첫 날로 설정
 
             result = db.session.query(func.extract('month', Result.created_at).label('month'),
                                     func.count(Result.id).label('vulnerability_count')) \
-                .filter(Result.created_at >= start_date) \
+                .filter(Result.created_at >= start_date, Result.created_at < start_date + relativedelta(months=recent_months)) \
                 .group_by(func.extract('month', Result.created_at)).all()
 
-            return make_response(jsonify({'vulnerabilities_by_month': [{'month': row[0], 'vulnerability_count': row[1]} for row in result]}),200)
+            return make_response(jsonify([{'month': row[0], 'vulnerability_count': row[1]} for row in result]), 200)
 
     return app
 
