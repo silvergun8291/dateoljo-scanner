@@ -568,6 +568,7 @@ def create_app():
                     'function_name': dataset.function_name,
                     'code': dataset.code,
                     'jsonl_data': dataset.jsonl_data,
+                    'reason': dataset.reason,
                     'created_at': dataset.created_at.strftime('%Y-%m-%dT%H:%M:%S')  # Format datetime as string
                 }
                 dataset_list.append(dataset_dict)
@@ -585,7 +586,8 @@ def create_app():
                 plugin_name=args['plugin_name'],
                 function_name=args['function_name'],
                 code=args['code'],
-                jsonl_data=args['jsonl_data']
+                jsonl_data=args['jsonl_data'],
+                reason=args['reason']
             )
 
             # 데이터베이스에 추가 및 저장
@@ -599,6 +601,7 @@ def create_app():
                 'function_name': new_dataset.function_name,
                 'code': new_dataset.code,
                 'jsonl_data': new_dataset.jsonl_data,
+                'reason': new_dataset.reason,
                 'created_at': new_dataset.created_at.strftime('%Y-%m-%dT%H:%M:%S')  # Format datetime as string
             }
 
@@ -703,7 +706,8 @@ def create_app():
                     function_name=result_data.function,
                     created_at=result_data.created_at,
                     further_learning=True,
-                    vulnerability=result_data.vulnerability
+                    vulnerability=result_data.vulnerability,
+                    reason=result_data.false_positive_reason
                 )
                 db.session.add(dataset)
 

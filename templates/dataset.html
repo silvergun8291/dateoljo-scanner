@@ -77,7 +77,7 @@
                         <p>Scan Result</p>
                     </a>
                 </li>
-                <li>
+                <li id="sidebar-learning">
                     <a href="./learning">
                         <i class="tim-icons icon-spaceship"></i>
                         <p>Further Learning</p>
@@ -138,25 +138,31 @@
         <div class="content">
             <div class="row">
                 <div class="col-md-12">
+                    <div class="d-flex">
+                        <h2 style="font-weight: 550">Dataset</h2>
+                    </div>
+                    <div id="table-div" class="col-md-12">
 
                     </div>
+
                 </div>
             </div>
         </div>
-        <footer class="footer">
-            <div class="container-fluid">
-                <div class="copyright">
-                    ©
-                    <script>
-                        document.write(new Date().getFullYear());
-                    </script>
-                    made with by
-                    <a href="https://www.kitribob.kr" target="_blank">Best of the Best 12th</a>
-                    Datuljo
-                </div>
-            </div>
-        </footer>
     </div>
+    <footer class="footer">
+        <div class="container-fluid">
+            <div class="copyright">
+                ©
+                <script>
+                    document.write(new Date().getFullYear());
+                </script>
+                made with by
+                <a href="https://www.kitribob.kr" target="_blank">Best of the Best 12th</a>
+                Datuljo
+            </div>
+        </div>
+    </footer>
+</div>
 </div>
 <!--   Core JS Files   -->
 <script src="../static/assets/js/core/jquery.min.js"></script>
@@ -297,6 +303,9 @@
             });
 
     });
+</script>
+<script>
+    show();
 </script>
 </body>
 

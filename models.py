@@ -74,6 +74,7 @@ class Dataset(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.now)
     further_learning = db.Column(db.Boolean)
     vulnerability = db.Column(db.String)
+    reason = db.Column(db.String)
 
     def to_dict(self):
         return {c.name: getattr(self, c.name) for c in self.__table__.columns}

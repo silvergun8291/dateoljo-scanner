@@ -254,9 +254,9 @@ async function fineTuning() {
             funcArray.push(funcName);
         }
     });
-
+    console.log(funcArray);
     for (let func of funcArray) {
-        let url = 'http://127.0.0.1:5000/api/results?is_vulnerable=true&recent=true&filter_by_function=' + func;
+        let url = 'http://127.0.0.1:5000/api/results?is_vulnerable=true&filter_by_function=' + func;
         let response = await fetch(url);
         let data = await response.json();
         let firstKeyFirstItem = Object.values(data.results_by_plugin[0])[0][0];
@@ -286,4 +286,6 @@ async function fineTuning() {
         .catch((error) => {
             console.error('Error:', error);
         });
+
+    location.reload();
 }
