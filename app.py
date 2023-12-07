@@ -2,7 +2,7 @@ import subprocess
 
 from flask import Flask, jsonify, request, make_response, render_template
 from flask_cors import CORS
-from flask_restx import Api, Resource, fields, reqparse
+from flask_restx import Api, Resource, fields, reqparse, marshal
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import IntegrityError
 from collections import defaultdict
@@ -40,6 +40,7 @@ def create_app():
     from sqlalchemy import func
     from flask_migrate import Migrate
     from dateutil.relativedelta import relativedelta
+    import prompts
     app = Flask(__name__)
     CORS(app)
 
@@ -53,6 +54,15 @@ def create_app():
     # The rest of your app setup goes here
     with app.app_context():
         db.create_all()
+        if not Prompt.query.first():
+            default_prompt = Prompt(
+                upload_func_classifier=prompts.upload_func_classifier,
+                upload_vuln_detection=prompts.upload_vuln_detection,
+                sql_func_classifier=prompts.sql_func_classifier,
+                sql_vuln_detection=prompts.sql_vuln_detection
+            )
+            db.session.add(default_prompt)
+            db.session.commit()
 
     api = Api(app, version='1.0', title='Dateoljo Scanner API', description='php Vulnerability Scanner API', doc="/")
 
@@ -69,6 +79,13 @@ def create_app():
         'plugin_path': fields.String(required=True, description='Scanning path'),
         'deep_scan': fields.Boolean(required=True, description='Deep Scanning, True or False')
     })
+
+    apiModel_prompt = api.model('Prompt', {
+            'upload_func_classifier': fields.String,
+            'upload_vuln_detection': fields.String,
+            'sql_func_classifier': fields.String,
+            'sql_vuln_detection': fields.String,
+        })
 
     @app.route('/dashboard')
     def web_dashboard():
@@ -786,6 +803,83 @@ def create_app():
             response_data = [data for data in response_data if datetime(data['year'], data['month'], 1) >= start_date]
 
             return make_response(jsonify(response_data), 200)
+    
+
+
+
+
+    @api.route('/api/settings/prompts')
+    class PromptsResource(Resource):
+        def get(self):
+            '''
+            프롬프트 불러오기
+            '''
+            id_to_check = 1
+
+            prompt_data = Prompt.query.filter_by(id=id_to_check).first()
+
+            print(prompt_data)
+
+            if prompt_data:
+                prompt_dict = {
+                    'upload_func_classifier': prompt_data.upload_func_classifier,
+                    'upload_vuln_detection': prompt_data.upload_vuln_detection,
+                    'sql_func_classifier': prompt_data.sql_func_classifier,
+                    'sql_vuln_detection': prompt_data.sql_vuln_detection,
+                }
+                return jsonify(prompt_dict)
+            else:
+                return {'message': 'Prompt not found'}, 404
+
+
+        @api.expect(apiModel_prompt)
+        def put(self):
+            '''
+            프롬프트 업데이트
+            '''
+            # 프롬프트 업데이트
+            prompt = Prompt.query.first()
+
+            # 제공된 키에 대해서만 업데이트
+            if 'upload_func_classifier' in api.payload:
+                prompt.upload_func_classifier = api.payload['upload_func_classifier']
+            if 'upload_vuln_detection' in api.payload:
+                prompt.upload_vuln_detection = api.payload['upload_vuln_detection']
+            if 'sql_func_classifier' in api.payload:
+                prompt.sql_func_classifier = api.payload['sql_func_classifier']
+            if 'sql_vuln_detection' in api.payload:
+                prompt.sql_vuln_detection = api.payload['sql_vuln_detection']
+
+            db.session.commit()
+
+            serialized_prompt = marshal(prompt, apiModel_prompt)
+
+            return jsonify(serialized_prompt)
+
+        def post(self):
+            '''
+            프롬프트 기본값으로 복원
+            '''
+            id_to_restore = 1
+            default_prompt = Prompt(
+                upload_func_classifier=prompts.upload_func_classifier,
+                upload_vuln_detection=prompts.upload_vuln_detection,
+                sql_func_classifier=prompts.sql_func_classifier,
+                sql_vuln_detection=prompts.sql_vuln_detection
+            )
+            prompt_to_restore = Prompt.query.filter_by(id=id_to_restore).first()
+
+            if prompt_to_restore:
+                # 기본값으로 복원
+                prompt_to_restore.upload_func_classifier = default_prompt.upload_func_classifier
+                prompt_to_restore.upload_vuln_detection = default_prompt.upload_vuln_detection
+                prompt_to_restore.sql_func_classifier = default_prompt.sql_func_classifier
+                prompt_to_restore.sql_vuln_detection = default_prompt.sql_vuln_detection
+                db.session.commit()
+                return {'message': 'The prompt has been restored to its default settings.'}
+            else:
+                # If the prompt with the specified ID is not found
+                return {'message': 'DB Error'}, 404
 
     return app
 
@@ -820,3 +914,5 @@ if __name__ == '__main__':
 #     except Exception as e:
 #         # 오류가 발생했을 때 예외 처리
 #         return jsonify({'error': str(e)}), 500
+
+

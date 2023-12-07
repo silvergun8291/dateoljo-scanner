@@ -7,8 +7,16 @@ class Setting(db.Model):
     model = db.Column(db.String)
     report_storage_location = db.Column(db.String)
     further_learning = db.Column(db.Boolean)
-    file_upload_prompt = db.Column(db.Text)
-    sql_injection_prompt = db.Column(db.Text)
+
+    def to_dict(self):
+        return {c.name: getattr(self, c.name) for c in self.__table__.columns}
+
+class Prompt(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    upload_func_classifier = db.Column(db.Text)
+    upload_vuln_detection = db.Column(db.Text)
+    sql_func_classifier = db.Column(db.Text)
+    sql_vuln_detection = db.Column(db.Text)
 
     def to_dict(self):
         return {c.name: getattr(self, c.name) for c in self.__table__.columns}
