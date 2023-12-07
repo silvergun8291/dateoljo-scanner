@@ -978,8 +978,7 @@ def create_app():
                     'accuracy': accuracy.accuracy
                 })
 
-            # 4. 반환
-            return jsonify(results)
+            return make_response(jsonify(results), 200)
 
 
     return app
