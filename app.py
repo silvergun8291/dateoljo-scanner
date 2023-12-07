@@ -555,7 +555,7 @@ def create_app():
                 }
                 dataset_list.append(dataset_dict)
 
-            return make_response(jsonify({'datasets': dataset_list}))
+            return make_response(jsonify(dataset_list))
 
         @api.doc(description='Create a new dataset')
         @api.expect(dataset_input)
