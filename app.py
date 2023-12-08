@@ -12,6 +12,8 @@ from sqlalchemy import case, Float
 import calendar
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine, func, and_, or_
+from celery import Celery
+
 
 db = SQLAlchemy()
 from models import *
@@ -38,6 +40,11 @@ def check_php_installation():
         print("PHP is not installed. Exiting.")
         exit(1)
 
+celery = Celery(
+    __name__,
+    broker='redis://localhost:6379/0',
+    backend='redis://localhost:6379/0'
+    )
 
 def create_app():
     import openai
@@ -45,8 +52,13 @@ def create_app():
     from flask_migrate import Migrate
     from dateutil.relativedelta import relativedelta
     import prompts
+    from tasks import async_scan
+    from celery.result import AsyncResult
     app = Flask(__name__)
+    celery.conf.update(app.config)
     CORS(app)
+
+
 
     # Your app configuration goes here
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///scanner.db'
@@ -128,22 +140,63 @@ def create_app():
     @app.route('/model')
     def web_model():
         return render_template('model.html')
+    
+    # @api.route('/api/vul-scan')
+    # class api_scanning(Resource):
+    #     @api.expect(apiModel_scanning)
+    #     def post(self):
+    #         from services.scanner import scanning
+
+    #         '''
+    #         스캐닝 실행
+    #         '''
+    #         data = request.get_json()
+    #         plugin_path: str = data.get('plugin_path')
+    #         deep_scan: bool = data.get('deep_scan')
+    #         result = scanning.main(plugin_path, deep_scan)
+    #         # print(result)
+    #         return make_response(jsonify(result))
 
     @api.route('/api/vul-scan')
     class api_scanning(Resource):
         @api.expect(apiModel_scanning)
         def post(self):
-            from services.scanner import scanning
-
-            '''
-            스캐닝 실행
-            '''
             data = request.get_json()
-            plugin_path: str = data.get('plugin_path')
-            deep_scan: bool = data.get('deep_scan')
-            result = scanning.main(plugin_path, deep_scan)
-            # print(result)
-            return make_response(jsonify(result))
+            plugin_path = data.get('plugin_path')
+            deep_scan = data.get('deep_scan')
+
+            # 비동기로 Celery 작업 실행
+            result = async_scan.delay(plugin_path, deep_scan)
+
+            # 작업 ID 또는 결과를 클라이언트에 반환
+            return make_response(jsonify({"task_id": result.id}), 202)
+    
+    @api.route('/api/task_status/<task_id>')
+    class TaskStatus(Resource):
+        def get(self, task_id):
+            result = AsyncResult(task_id, app=celery)
+            print(result)
+
+            if result.ready():
+                # 작업이 완료되었을 때
+                response = {
+                    'status': 'COMPLETED',
+                    'result': result.result
+                }
+            elif result.failed():
+                # 작업이 실패했을 때
+                response = {
+                    'status': 'FAILED',
+                    'traceback': result.traceback
+                }
+            else:
+                # 작업이 진행 중일 때
+                response = {
+                    'status': 'PENDING',
+                    'info': 'In progress...'
+                }
+
+            return response
 
     @api.route('/api/settings')
     class api_settings(Resource):
@@ -664,6 +717,7 @@ def create_app():
             print(filtered_ids)
             return make_response(jsonify(filtered_ids), 200)
 
+
     @api.route('/api/openai/finetune')
     class FinetuneResource(Resource):
         apiModel_finetune = api.model('FinetuneInput', {
@@ -987,7 +1041,18 @@ def create_app():
                 })
 
             return make_response(jsonify(results), 200)
-
+    
+    @api.route('/api/openai/usage')
+    class OpenaiUsageResource(Resource):
+        def get(self):
+            settings = Setting.query.first()
+            api_key = settings.api_key
+            openai.api_key = api_key
+            r = openai.api_requestor.APIRequestor()
+            resp = r.request("GET", '/dashboard/billing/usage?end_date=2023-11-30&start_date=2023-11-01')
+            resp_object = resp[0]
+            print(resp_object.data)
+            return(jsonify(resp_object.data))
 
     return app
 
