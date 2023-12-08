@@ -176,7 +176,7 @@ def create_app():
             # 작업 ID 또는 결과를 클라이언트에 반환
             return make_response(jsonify({"task_id": result.id}), 202)
     
-    @api.route('/api/task_status/<task_id>')
+    @api.route('/api/task/<task_id>')
     class TaskStatus(Resource):
         def get(self, task_id):
             result = AsyncResult(task_id, app=celery)
