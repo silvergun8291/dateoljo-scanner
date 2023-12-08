@@ -211,7 +211,7 @@ function search() {
 }
 
 function showModel() {
-    fetch('http://127.0.0.1:5000/api/openai/llms')
+    fetch('http://127.0.0.1:5000/api/openai/models')
         .then(response => response.json())
         .then(data => {
             const model = document.getElementById('model');

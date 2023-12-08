@@ -7,7 +7,7 @@ function scan() {
     const scanBtn = document.getElementById('scan-btn');
     scanBtn.disabled = true;
 
-    const url = "http://127.0.0.1:5000/api/vul-scan";
+    const url = "http://127.0.0.1:5000/api/scan";
     const plugin_path_input = document.getElementById('plugin-path-input')
     const plugin_path = plugin_path_input.value;
     const on = document.getElementById('0');

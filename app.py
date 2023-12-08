@@ -705,7 +705,7 @@ def create_app():
                 return make_response(jsonify({'error': str(e)}), 500)
 
 
-    @api.route('/api/openai/llms')
+    @api.route('/api/openai/models')
     class api_model_list(Resource):
         def get(self):
             '''
