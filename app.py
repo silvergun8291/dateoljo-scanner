@@ -2,7 +2,7 @@ import subprocess
 
 from flask import Flask, jsonify, request, make_response, render_template
 from flask_cors import CORS
-from flask_restx import Api, Resource, fields, reqparse, marshal
+from flask_restx import Api, Resource, fields, reqparse, marshal, Namespace
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import IntegrityError
 from collections import defaultdict
@@ -57,7 +57,7 @@ def create_app():
     app = Flask(__name__)
     celery.conf.update(app.config)
     CORS(app)
-
+    
 
 
     # Your app configuration goes here
@@ -81,7 +81,7 @@ def create_app():
             db.session.commit()
 
     api = Api(app, version='1.0', title='Dateoljo Scanner API', description='php Vulnerability Scanner API', doc="/")
-
+    settings_ns = api.namespace('api/settings', description='Settings operations')
     apiModel_settings = api.model('설정 저장 API 모델', {
         'api_key': fields.String(description='API 키'),
         'model': fields.String(description='LLM 이름'),
@@ -100,6 +100,11 @@ def create_app():
             'sql_func_classifier': fields.String,
             'sql_vuln_detection': fields.String,
         })
+    
+    alias_model = api.model('Alias', {
+    'model_name': fields.String(required=True, description='The LLM model name'),
+    'alias_name': fields.String(required=True, description='The alias for the LLM model'),
+    })
 
     @app.route('/dashboard')
     def web_dashboard():
@@ -157,7 +162,7 @@ def create_app():
     #         # print(result)
     #         return make_response(jsonify(result))
 
-    @api.route('/api/vul-scan')
+    @api.route('/api/scan')
     class api_scanning(Resource):
         @api.expect(apiModel_scanning)
         def post(self):
@@ -198,7 +203,7 @@ def create_app():
 
             return response
 
-    @api.route('/api/settings')
+    @settings_ns.route('/')
     class api_settings(Resource):
         def get(self):
             '''
@@ -938,7 +943,7 @@ def create_app():
 
 
 
-    @api.route('/api/settings/prompts')
+    @settings_ns.route('/prompts')
     class PromptsResource(Resource):
         def get(self):
             '''
@@ -1053,6 +1058,43 @@ def create_app():
             resp_object = resp[0]
             print(resp_object.data)
             return(jsonify(resp_object.data))
+    
+
+    
+
+    alias_model = api.model('Alias', {
+        'model_name': fields.String(required=True, description='OpenAI에서 불러온 LLM 실제 이름'),
+        'alias_name': fields.String(required=True, description='LLM Alias')
+    })
+
+    @settings_ns.route('/models/alias')
+    class AliasResource(Resource):
+        @settings_ns.marshal_with(alias_model, as_list=True)
+        def get(self):
+            """전체 조회"""
+            aliases = Alias.query.all()
+            return aliases
+
+        @settings_ns.expect(alias_model)
+        @settings_ns.marshal_with(alias_model, code=201)
+        def post(self):
+            """저장 또는 업데이트"""
+            data = request.json
+            model_name = data['model_name']
+            existing_alias = Alias.query.filter_by(model_name=model_name).first()
+
+            if existing_alias:
+                # 기존 값이 존재하는 경우 업데이트
+                existing_alias.alias_name = data['alias_name']
+                db.session.commit()
+                return existing_alias, 200
+            else:
+                # 기존 값이 존재하지 않는 경우 저장
+                new_alias = Alias(model_name=model_name, alias_name=data['alias_name'])
+                db.session.add(new_alias)
+                db.session.commit()
+                return new_alias, 201
+
 
     return app
 

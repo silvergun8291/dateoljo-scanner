@@ -76,6 +76,11 @@ class Dataset(db.Model):
     vulnerability = db.Column(db.String)
     reason = db.Column(db.String)
 
+class Alias(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    model_name = db.Column(db.String(50), unique=True, nullable=False)
+    alias_name = db.Column(db.String(50), nullable=False)
+
     def to_dict(self):
         return {c.name: getattr(self, c.name) for c in self.__table__.columns}
 
