@@ -180,10 +180,11 @@
 
                             <div class="row">
                                 <div class="col-md-6 pr-md-1">
+                                    <script>getAlias()</script>
                                     <div class="form-group">
                                         <label>Alias</label>
                                         <input id="alias" type="text" class="form-control"
-                                               placeholder="fine-tune-llm-5"/>
+                                               placeholder=""/>
                                     </div>
                                 </div>
                             </div>
@@ -343,34 +344,34 @@
 </script>
 
 <script>
-    window.addEventListener('DOMContentLoaded', function () {
-        fetch('http://127.0.0.1:5000/api/openai/models')
-            .then(response => response.json())
-            .then(data => {
-                const model = document.getElementById('model');
-                const selectModel = document.getElementById('select-model');
+    fetch('http://127.0.0.1:5000/api/openai/models')
+        .then(response => response.json())
+        .then(data => {
+            const model = document.getElementById('model');
+            const selectModel = document.getElementById('select-model');
+            const alias = document.getElementById('alias');
 
-                data.forEach(function (item) {
-                    var paragraph = document.createElement('a');
-                    paragraph.setAttribute('class', 'dropdown-item');
-                    paragraph.href = "#";
-                    paragraph.textContent = item;
-                    model.appendChild(paragraph);
+            data.forEach(function (item) {
+                var paragraph = document.createElement('a');
+                paragraph.setAttribute('class', 'dropdown-item');
+                paragraph.href = "#";
+                paragraph.textContent = item;
+                model.appendChild(paragraph);
 
-                    paragraph.addEventListener('click', function () {
-                        selectModel.textContent = paragraph.textContent;
-                    });
+                paragraph.addEventListener('click', function () {
+                    selectModel.textContent = paragraph.textContent;
+                    getAlias(paragraph.textContent);
                 });
             });
+        });
 
-        fetch('http://localhost:5000/api/settings')
-            .then(response => response.json())
-            .then(data => {
-                if (!data.further_learning) {
-                    document.getElementById('sidebar-learning').style.display = 'none';
-                }
-            });
-    });
+    fetch('http://localhost:5000/api/settings')
+        .then(response => response.json())
+        .then(data => {
+            if (!data.further_learning) {
+                document.getElementById('sidebar-learning').style.display = 'none';
+            }
+        });
 </script>
 </body>
 
