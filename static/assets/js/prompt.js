@@ -3,10 +3,10 @@ function getPrompt() {
     fetch(url)
         .then(response => response.json())
         .then(data => {
-            document.getElementById('file-upload').placeholder = data.upload_func_classifier;
-            document.getElementById('arbitrary-file-upload').placeholder = data.upload_vuln_detection;
-            document.getElementById('sql-query').placeholder = data.sql_func_classifier;
-            document.getElementById('sql-injection').placeholder = data.sql_vuln_detection;
+            document.getElementById('file-upload').value = data.upload_func_classifier;
+            document.getElementById('arbitrary-file-upload').value = data.upload_vuln_detection;
+            document.getElementById('sql-query').value = data.sql_func_classifier;
+            document.getElementById('sql-injection').value = data.sql_vuln_detection;
         });
 }
 

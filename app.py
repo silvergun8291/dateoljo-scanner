@@ -1,19 +1,13 @@
+import json
 import subprocess
+from collections import defaultdict
 
+from celery import Celery
 from flask import Flask, jsonify, request, make_response, render_template
 from flask_cors import CORS
-from flask_restx import Api, Resource, fields, reqparse, marshal, Namespace
+from flask_restx import Api, Resource, fields, reqparse, marshal
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import IntegrityError
-from collections import defaultdict
-import json
-from datetime import datetime, timedelta, date
-from sqlalchemy import case, Float
-import calendar
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy import create_engine, func, and_, or_
-from celery import Celery
-
 
 db = SQLAlchemy()
 from models import *
@@ -496,6 +490,7 @@ def create_app():
                     'impact': result.impact,
                     'further_learning': result.further_learning,
                     'is_correct': result.is_correct,
+                    'false_positive_reason': result.false_positive_reason,
                     'created_at': result.created_at.strftime('%Y-%m-%dT%H:%M:%S'),
                 }
 

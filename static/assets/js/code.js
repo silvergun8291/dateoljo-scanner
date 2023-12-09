@@ -34,7 +34,7 @@ function save() {
             console.log(result);
         })
         .catch(error => {
-            console.error('Error:', error)
+            console.error('Error:', error);
         });
 
     location.reload();

@@ -1,7 +1,8 @@
 async function utilization() {
     const now = new Date();
     const currentYear = now.getFullYear();
-    var chart_data = [];
+    let chart_data = [];
+    let max;
 
     const fetchPromise = fetch('http://127.0.0.1:5000/api/stat/usage/' + currentYear)
         .then(response => response.json());
@@ -18,13 +19,14 @@ async function utilization() {
 
     Promise.all([fetchPromise, drawChartPromise])
         .then(([data, chartData]) => {
-            drawUtilization(chartData); // 그래프 그리기 함수 호출
+            max = Math.max(...chartData);
+            drawUtilization(chartData, max); // 그래프 그리기 함수 호출
         });
 
     document.getElementById('year').textContent = currentYear;
 }
 
-function drawUtilization(chart_data) {
+function drawUtilization(chart_data, max) {
     gradientChartOptionsConfiguration = {
         maintainAspectRatio: false,
         legend: {
@@ -52,7 +54,7 @@ function drawUtilization(chart_data) {
                 },
                 ticks: {
                     suggestedMin: 0,
-                    suggestedMax: 100,
+                    suggestedMax: max * 2,
                     padding: 20,
                     fontColor: "#9a9a9a"
                 }

@@ -1,6 +1,7 @@
 async function accuracy() {
     const now = new Date();
     const currentMonth = now.getMonth() + 1;
+    let max;
 
     const fetchPromise = fetch('http://127.0.0.1:5000/api/stat/accuracy')
         .then(response => response.json());
@@ -18,7 +19,6 @@ async function accuracy() {
         data.forEach(item => {
             for (let i = currentMonth - 5; i <= currentMonth; i++) {
                 chartMonth.push(monthNames[i - 1]);
-                console.log(i, parseInt(item.month));
 
                 if (parseInt(item.month) === i) {
                     chartData.push(Math.round(item.accuracy * 100));
@@ -30,7 +30,6 @@ async function accuracy() {
 
         let currentData = data.find(item => parseInt(item.month) === currentMonth);
         if (currentData) {
-            console.log(currentData.accuracy * 100 + '%');
             document.getElementById('accuracy').textContent = Math.round(currentData.accuracy * 100) + '%';
         } else {
             console.log('현재 달에 해당하는 데이터가 없습니다.');
@@ -41,9 +40,8 @@ async function accuracy() {
 
     Promise.all([fetchPromise, drawChartPromise])
         .then(([data, {chartMonth, chartData}]) => {
-            console.log(chartMonth);
-            console.log(chartData);
-            drawAccuracy(chartMonth, chartData); // 그래프 그리기 함수 호출
+            max = Math.max(...chartData);
+            drawAccuracy(chartMonth, chartData, max); // 그래프 그리기 함수 호출
         })
         .catch(error => {
             console.error(error); // 오류 처리
@@ -51,7 +49,7 @@ async function accuracy() {
 }
 
 
-function drawAccuracy(chartMonth, chartData) {
+function drawAccuracy(chartMonth, chartData, max) {
     gradientChartOptionsConfiguration = {
         maintainAspectRatio: false,
         legend: {
@@ -79,7 +77,7 @@ function drawAccuracy(chartMonth, chartData) {
                 },
                 ticks: {
                     suggestedMin: 0,
-                    suggestedMax: 100,
+                    suggestedMax: max * 2,
                     padding: 20,
                     fontColor: "#9a9a9a"
                 }

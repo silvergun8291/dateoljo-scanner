@@ -4,9 +4,8 @@ import os
 import tiktoken
 from langchain.pydantic_v1 import BaseModel, Field
 
-from ..utils import chatbot_utils
-from app import db
 from models import Prompt
+from ..utils import chatbot_utils
 
 
 class ScanResult(BaseModel):

@@ -214,7 +214,7 @@
                             <br>
                             <br>
 
-                            <div class="form-group">
+                            <div id="reason" class="form-group">
                                 <h4 style="font-weight: 500;">If it's not accurate</h4>
                                 <div class="dropdown w-100">
                                     <button id="select-reason" class="btn btn-secondary dropdown-toggle"
@@ -413,6 +413,7 @@
             let impact = pluginData.impact;
             const vulnerability = pluginData.vulnerability;
             const isCorrect = pluginData.is_correct;
+            const reason = pluginData.false_positive_reason;
 
             if (impact === 1)
                 impact = 'low';
@@ -442,14 +443,16 @@
                 off.classList.add('active');
             }
 
+            const selectReason = document.getElementById('select-reason');
+            selectReason.innerText = reason;
+
             if (vulnerability === 'Arbitrary File Upload') {
                 document.getElementById('reason1').textContent = 'Not file upload code.';
                 document.getElementById('reason2').textContent = 'Do not save uploaded files.';
                 document.getElementById('reason3').textContent = 'Not vulnerable.';
             } else if (vulnerability === 'SQL Injection') {
-                document.getElementById('reason1').textContent = 'Not SQL query code.';
-                document.getElementById('reason2').textContent = 'Not vulnerable.';
-                document.getElementById('reason3').remove();
+                const reason = document.getElementById('reason');
+                reason.style.display = "none";
             }
         });
 </script>

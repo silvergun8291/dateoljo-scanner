@@ -3,7 +3,6 @@ import glob
 import shutil
 from collections import OrderedDict
 
-from app import db
 from models import Scanning, Plugin, File, Result
 from services.scanner.check_sanitizer import *
 from services.scanner.detect_file_upload import *

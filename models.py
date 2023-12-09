@@ -1,5 +1,7 @@
 from datetime import datetime
+
 from app import db
+
 
 class Setting(db.Model):
     id = db.Column(db.Integer, primary_key=True)
