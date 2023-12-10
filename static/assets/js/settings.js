@@ -7,7 +7,6 @@ function saveSettings() {
     let further_learning;
 
     further_learning = on.classList.contains('active');
-    console.log(further_learning);
 
     const data = {
         api_key: api_key.value,
