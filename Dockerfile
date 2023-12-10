@@ -26,8 +26,8 @@ RUN apt-get update && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-# Flask 서버 실행 및 80번 포트 열기
-EXPOSE 80
+# Flask 서버 실행 및 5000번 포트 열기
+EXPOSE 5000
 
 # Celery 백그라운드 실행
 CMD redis-server --daemonize yes && \
