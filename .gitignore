@@ -261,6 +261,11 @@ services/utils/__pycache__
 services/result/__pycache__
 instance/scanner.db
 migrations/
-datasets/
-
 !services/php/*.gitkeep
+!datasets/*.gitkeep
+datasets/
+services/composer.json
+services/composer.lock
+services/vendor/
+
+
