@@ -8,6 +8,7 @@ from services.scanner.check_sanitizer import *
 from services.scanner.detect_file_upload import *
 from ..php_parser import parsing
 from ..utils import file_utils
+from app import db
 
 
 # app = Flask(__name__)

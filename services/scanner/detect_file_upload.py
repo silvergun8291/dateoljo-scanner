@@ -5,6 +5,7 @@ from langchain.pydantic_v1 import BaseModel, Field
 
 from models import Prompt
 from ..utils import chatbot_utils
+from app import db
 
 
 class ScanResult(BaseModel):
