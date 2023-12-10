@@ -197,7 +197,7 @@ def create_app():
 
             return response
 
-    @settings_ns.route('/')
+    @settings_ns.route('')
     class api_settings(Resource):
         def get(self):
             '''
@@ -1097,7 +1097,7 @@ def create_app():
 if __name__ == '__main__':
     check_php_installation()
     app = create_app()
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=False)
 
 # @app.route('/api/results')
 # def results():
