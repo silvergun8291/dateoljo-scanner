@@ -15,8 +15,7 @@ $ pip install -r requirements.txt
 $ cd services
 $ composer require nikic/php-parser
 $ cd ..
-$ celery -A celery_worker.celery worker --loglevel=info --pool=solo
-$ python app.py
+$ celery -A celery_worker.celery worker --loglevel=info --pool=solo & python app.py
 ```
 - Frontend
   - http://localhost:5000/dashboard
@@ -28,5 +27,5 @@ $ python app.py
 $ git clone https://github.com/mainsw/php-llm-scanner.git
 $ cd php-llm-scanner
 $ docker build -t php-llm-scanner .
-$ docker run -p 5000:5000 -it php-llm-scanner
+$ docker run -p 80:80 -it php-llm-scanner
 ```
