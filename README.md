@@ -24,9 +24,27 @@ $ python app.py
   - http://localhost:5000
 
 ## Docker
+
+Make sure to replace <local_path> with the actual path to your local source code.
+
 ```console
 $ git clone https://github.com/mainsw/php-llm-scanner.git
 $ cd php-llm-scanner
 $ docker build -t php-llm-scanner .
-$ docker run -p 5000:5000 -it php-llm-scanner
+$ docker run -p 5000:5000 -v <local_path>:/scan -it php-llm-scanner
 ```
+
+On the scanning page, input the following to initiate scanning:
+
+```plaintext
+/scan/inside_local_path_folder
+# The term "inside_local_path_folder" refers to a folder within the <local_path> directory.
+```
+
+or simply
+
+```plaintext
+/scan
+```
+
+Here, "inside_local_path_folder" refers to a folder inside your specified <local_path>.

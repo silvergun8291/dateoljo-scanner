@@ -29,6 +29,9 @@ RUN apt-get update && \
 # Flask 서버 실행 및 5000번 포트 열기
 EXPOSE 5000
 
+# 마운트 추가
+VOLUME ["/scan"]
+
 # Celery 백그라운드 실행
 CMD redis-server --daemonize yes && \
     pip install -r requirements.txt && \
