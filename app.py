@@ -819,7 +819,7 @@ def create_app():
             finetune_job = openai.FineTuningJob.create(
                 training_file=file_create.get("id"),
                 model=llm_model,
-                suffix="vulscan"
+                suffix=timestamp
             )
             print(finetune_job)
 
