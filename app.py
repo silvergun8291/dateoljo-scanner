@@ -818,7 +818,7 @@ def create_app():
             print(file_create)
             finetune_job = openai.FineTuningJob.create(
                 training_file=file_create.get("id"),
-                model="gpt-3.5-turbo-1106",
+                model=llm_model,
                 suffix="vulscan"
             )
             print(finetune_job)
