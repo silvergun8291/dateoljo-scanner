@@ -816,15 +816,15 @@ def create_app():
                 purpose="fine-tune"
             )
             print(file_create)
-            # finetune_job = openai.FineTuningJob.create(
-            #     training_file=file_create.get("id"),
-            #     model="gpt-3.5-turbo-1106",
-            #     suffix="vulscan"
-            # )
-            # print(finetune_job)
+            finetune_job = openai.FineTuningJob.create(
+                training_file=file_create.get("id"),
+                model="gpt-3.5-turbo-1106",
+                suffix="vulscan"
+            )
+            print(finetune_job)
 
 
-            return make_response(jsonify("Fine Tuning Dataset uploaded successfully. Fine tuning is temporarily disabled."), 200)
+            return make_response(jsonify(finetune_job), 200)
 
     @api.route('/api/stat/usage/<int:year>')
     class ScannerUsageByMonth(Resource):
