@@ -46,5 +46,3 @@ or simply
 ```plaintext
 /scan
 ```
-
-Here, "inside_local_path_folder" refers to a folder inside your specified <local_path>.
