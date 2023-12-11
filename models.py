@@ -33,7 +33,7 @@ class Scanning(db.Model):
 
 
 class Plugin(db.Model):
-    plugin_name = db.Column(db.String, db.ForeignKey('scanning.plugin_name'), primary_key=True)
+    plugin_name = db.Column(db.String, primary_key=True)
     plugin_path = db.Column(db.String)
     created_at = db.Column(db.DateTime, default=datetime.now)
 
@@ -42,7 +42,7 @@ class Plugin(db.Model):
 
 
 class File(db.Model):
-    plugin_name = db.Column(db.String, db.ForeignKey('plugin.plugin_name'))
+    plugin_name = db.Column(db.String)
     file_path = db.Column(db.String, primary_key=True)
 
     def to_dict(self):
@@ -51,7 +51,7 @@ class File(db.Model):
 
 class Result(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    file_path = db.Column(db.String, db.ForeignKey('file.file_path'))
+    file_path = db.Column(db.String)
     function = db.Column(db.String)
     code = db.Column(db.String)
     is_vulnerable = db.Column(db.Boolean)
@@ -69,7 +69,7 @@ class Result(db.Model):
 
 class Dataset(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    plugin_name = db.Column(db.String, db.ForeignKey('plugin.plugin_name'))
+    plugin_name = db.Column(db.String)
     function_name = db.Column(db.String)
     code = db.Column(db.String)
     jsonl_data = db.Column(db.String)
