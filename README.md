@@ -5,7 +5,9 @@
 - php
 - Composer
 - Redis
-  - docker run --name a_redis -d -p 6379:6379 redis
+  - docker run --name redis -d -p 6379:6379 redis
+- PostgreSQL
+  - docker run --name postgres -e POSTGRES_DB=scandb -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -p 5432:5432 -d postgres
 
 ## Getting started
 ```console
@@ -15,6 +17,8 @@ $ pip install -r requirements.txt
 $ cd services
 $ composer require nikic/php-parser
 $ cd ..
+$ docker run --name redis -d -p 6379:6379 redis
+$ docker run --name postgres -e POSTGRES_DB=scandb -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -p 5432:5432 -d postgres
 $ celery -A celery_worker.celery worker --loglevel=info --pool=solo
 $ python app.py
 ```
