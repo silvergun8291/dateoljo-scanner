@@ -55,7 +55,7 @@ def create_app():
 
 
     # Your app configuration goes here
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///scanner.db'
+    app.config['SQLALCHEMY_DATABASE_URI'] = "postgresql://postgres:postgres@localhost:5432/scandb"
 
     # Initialize SQLAlchemy with your Flask app
     db.init_app(app)
