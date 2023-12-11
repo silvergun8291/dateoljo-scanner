@@ -154,10 +154,12 @@
                 <!-- 로딩 애니메이션 요소 -->
                 <div id="loading" style="display: none; font-size: 20px;">A scanning task has been added to the queue.
                 </div>
-                <span
-                        style="font-family: Kanit; color: #FFFFFF; font-weight: 550; margin-top: 30px; font-size: 45px;">PHP LLM Scanner</span>
-                <img src="../static/assets/img/scanner.png"
+                <br>
+                <br>
+                <h1 style="font-weight: 600">PHP LLM Scanner</h1>
+                <img id="scanner-img" src="../static/assets/img/scanner.png"
                      style="height: 300px; margin-top: 40px; margin-bottom: 50px;">
+                <br>
                 <div class="btn-group btn-group-toggle" data-toggle="buttons" style="margin-bottom: 40px;">
                     <label class="btn btn-sm btn-primary btn-simple active" id="0"
                            style="height: 40px; display: flex; align-items: center; justify-content: center;">
@@ -220,8 +222,8 @@
             </li>
             <li class="adjustments-line text-center color-change">
                 <span class="color-label">LIGHT MODE</span>
-                <span class="badge light-badge mr-2"></span>
-                <span class="badge dark-badge ml-2"></span>
+                <span class="badge light-badge mr-2" onclick="lightMode()"></span>
+                <span class="badge dark-badge ml-2" onclick="darkMode()"></span>
                 <span class="color-label">DARK MODE</span>
             </li>
         </ul>
