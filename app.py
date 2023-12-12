@@ -38,10 +38,17 @@ def check_php_installation():
         print("PHP is not installed. Exiting.")
         exit(1)
 
+
+
+if os.environ.get("REDUS_URI") is None:
+    REDIS_URI = 'redis://redis:6379/0'
+else:
+    REDIS_URI = os.environ.get("REDIS_URI")
+
 celery = Celery(
     __name__,
-    broker='redis://localhost:6379/0',
-    backend='redis://localhost:6379/0'
+    broker=REDIS_URI,
+    backend=REDIS_URI
     )
 
 def create_app():
@@ -60,10 +67,12 @@ def create_app():
         SQL_URI = 'postgresql://postgres:postgres@localhost:5432/scandb'
         app.config['SQLALCHEMY_DATABASE_URI'] = SQL_URI
     else:
-        app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get("SQLALCHEMY_DATABASE_URI")
+        SQL_URI = os.environ.get("SQLALCHEMY_DATABASE_URI")
+        app.config['SQLALCHEMY_DATABASE_URI'] = SQL_URI
+    print(SQL_URI)
 
     # Your app configuration goes here
-    
+     
 
     # Initialize SQLAlchemy with your Flask app
     db.init_app(app)
