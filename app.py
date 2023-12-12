@@ -12,6 +12,10 @@ from sqlalchemy.exc import IntegrityError
 db = SQLAlchemy()
 from models import *
 
+from dotenv import load_dotenv
+import os
+load_dotenv()
+
 
 def check_php_installation():
     try:
@@ -52,10 +56,14 @@ def create_app():
     celery.conf.update(app.config)
     CORS(app)
     
-
+    if os.environ.get("SQLALCHEMY_DATABASE_URI") is None:
+        SQL_URI = 'postgresql://postgres:postgres@localhost:5432/scandb'
+        app.config['SQLALCHEMY_DATABASE_URI'] = SQL_URI
+    else:
+        app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get("SQLALCHEMY_DATABASE_URI")
 
     # Your app configuration goes here
-    app.config['SQLALCHEMY_DATABASE_URI'] = "postgresql://postgres:postgres@localhost:5432/scandb"
+    
 
     # Initialize SQLAlchemy with your Flask app
     db.init_app(app)
