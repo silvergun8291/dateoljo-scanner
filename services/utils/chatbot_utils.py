@@ -32,7 +32,7 @@ def ask_chat_gpt(prompt_path: str, function_path: str, scan_result: object) -> j
     db_setting = Setting.query.filter_by(id=1).first()
     llm_model = db_setting.model
 
-    chat_model = ChatOpenAI(model_name=llm_model, temperature=0.0, request_timeout=30)
+    chat_model = ChatOpenAI(model_name=llm_model, temperature=0.0, request_timeout=30, openai_api_key=db_setting.api_key)
     pydantic_parser = PydanticOutputParser(pydantic_object=scan_result)
     new_parser = OutputFixingParser.from_llm(parser=pydantic_parser, llm=chat_model)
     format_instructions = pydantic_parser.get_format_instructions()
