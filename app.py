@@ -40,7 +40,7 @@ def check_php_installation():
 
 
 
-if os.environ.get("REDUS_URI") is None:
+if os.environ.get("REDIS_URI") is None:
     REDIS_URI = 'redis://127.0.0.1:6379/0'
 else:
     REDIS_URI = os.environ.get("REDIS_URI")
