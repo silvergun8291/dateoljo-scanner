@@ -424,7 +424,7 @@
     const urlParams = new URLSearchParams(window.location.search);
     const functionName = urlParams.get('func');
 
-    fetch('http://localhost:5000/api/results?is_vulnerable=true&function=' + functionName)
+    fetch('http://localhost:5000/api/results?is_vulnerable=true&filter_by_function=' + functionName)
         .then(response => response.json())
         .then(data => {
             const pluginNameWithDate = Object.keys(data.results_by_plugin[0])[0];
