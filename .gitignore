@@ -265,7 +265,6 @@ migrations/
 !datasets/*.gitkeep
 datasets/
 services/composer.json
-services/composer.lock
 services/vendor/
 
 
