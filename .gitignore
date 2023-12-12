@@ -265,5 +265,6 @@ migrations/
 !datasets/*.gitkeep
 datasets/
 services/vendor/
-
-
+finetune2.py
+debug/
+migrations2/
