@@ -264,7 +264,6 @@ migrations/
 !services/php/*.gitkeep
 !datasets/*.gitkeep
 datasets/
-services/composer.json
 services/vendor/
 
 
