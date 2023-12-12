@@ -34,8 +34,7 @@ Make sure to replace <local_path> with the actual path to your local source code
 ```console
 $ git clone https://github.com/mainsw/php-llm-scanner.git
 $ cd php-llm-scanner
-$ docker build -t php-llm-scanner .
-$ docker run -p 5000:5000 -v <local_path>:/scan -it php-llm-scanner
+$ docker-compose up --build
 ```
 
 On the scanning page, input the following to initiate scanning:
