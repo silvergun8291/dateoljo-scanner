@@ -8,8 +8,10 @@ services:
     volumes:
       - "C:\\TEST:/scan"
     depends_on:
-      - postgres
-      - redis
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       SQLALCHEMY_DATABASE_URI: postgresql://postgres:postgres@postgres:5432/scandb
       REDIS_URI: redis://redis:6379/0
@@ -19,6 +21,11 @@ services:
         celery -A celery_worker.celery worker --loglevel=info --pool=solo &
         python app.py
       "
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
   postgres:
     image: postgres:16.1
@@ -26,8 +33,18 @@ services:
       POSTGRES_DB: scandb
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   redis:
     image: redis:7.2.3
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
