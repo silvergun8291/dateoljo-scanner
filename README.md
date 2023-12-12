@@ -15,7 +15,7 @@ $ git clone https://github.com/mainsw/php-llm-scanner.git
 $ cd php-llm-scanner
 $ pip install -r requirements.txt
 $ cd services
-$ composer require nikic/php-parser
+$ composer install
 $ cd ..
 $ docker run --name redis -d -p 6379:6379 redis
 $ docker run --name postgres -e POSTGRES_DB=scandb -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -p 5432:5432 -d postgres
