@@ -1,0 +1,33 @@
+version: '3'
+
+services:
+  flask-api:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - "/scan"
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      DATABASE_URI: postgres://postgres:postgres@postgres:5432/scandb
+      REDIS_URI: redis://redis:6379
+    command: >
+      sh -c "
+        sleep 20 &&
+        celery -A celery_worker.celery worker --loglevel=info --pool=solo &
+        python app.py
+      "
+
+  postgres:
+    image: postgres:16.1
+    environment:
+      POSTGRES_DB: scandb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+
+  redis:
+    image: redis:7.2.3
+    ports:
+      - "6379:6379"
