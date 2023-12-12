@@ -12,7 +12,7 @@ from app import db
 class ScanResult(BaseModel):
     vuln: bool = Field(description="Whether a vulnerability exists")
     type: str = Field(description="Vulnerability type (e.g. Arbitrary File Upload)")
-    reason: str = Field(description="Explain how the vulnerability occurred")
+    # reason: str = Field(description="Explain how the vulnerability occurred")
     impact: int = Field(description="Returns the vulnerability impact as a number (Low=1, Medium=2, High=3)")
 
 

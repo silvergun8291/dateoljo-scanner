@@ -8,12 +8,15 @@ from langchain.output_parsers import PydanticOutputParser
 from langchain.prompts import ChatPromptTemplate
 from app import db
 
-from models import *
+from models import Setting
+import os
 
 load_dotenv()
 
 def get_token_length(question: str) -> int:
-    encoding = tiktoken.encoding_for_model("gpt-3.5-turbo-1106")
+    db_setting = Setting.query.filter_by(id=1).first()
+    llm_model = db_setting.model
+    encoding = tiktoken.encoding_for_model(llm_model)
     
     token_count = len(encoding.encode(question))
 
@@ -36,6 +39,9 @@ def ask_chat_gpt(prompt_path: str, function_path: str, scan_result: object) -> j
     prompt = ChatPromptTemplate.from_template(template=template)
     prompt = prompt.format(input_code=code, format_instructions=format_instructions)
     # print("debug"+prompt)
+    # with open("./debug/"+os.path.basename(function_path)+'.txt', "w", encoding='utf-8') as f:
+    #     f.write(prompt)
+    #     f.close()
 
     if get_token_length(prompt) <= 14000:
         result = chat_model.predict(prompt)
