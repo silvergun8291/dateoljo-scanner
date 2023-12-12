@@ -20,11 +20,8 @@ RUN apt-get update && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-# Redis 설치
-RUN apt-get update && \
-    apt-get install -y redis-server && \
-    apt-get clean && \
-    rm -rf /var/lib/apt/lists/*
+RUN cd services && \
+    composer install
 
 # Flask 서버 실행 및 5000번 포트 열기
 EXPOSE 5000
@@ -32,12 +29,6 @@ EXPOSE 5000
 # 마운트 추가
 VOLUME ["/scan"]
 
-# Celery 백그라운드 실행
-CMD redis-server --daemonize yes && \
-    pip install -r requirements.txt && \
-    cd services && \
-    composer require nikic/php-parser && \
-    cd .. && \
-    celery -A celery_worker.celery worker --loglevel=info --pool=solo & \
-    sleep 5 && \
+# Celery, Flask 서버 실행
+CMD celery -A celery_worker.celery worker --loglevel=info --pool=solo & \
     python app.py
