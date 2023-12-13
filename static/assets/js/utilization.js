@@ -5,15 +5,26 @@ async function utilization() {
     let max;
 
     const fetchPromise = fetch('http://127.0.0.1:5000/api/stat/usage/' + currentYear)
-        .then(response => response.json());
+    .then(response => {
+        // API 응답 로깅
+        // console.log('API Response:', response);
+        return response.json();
+    })
+    .then(data => {
+        // 실제 API 응답 데이터 로깅
+        // console.log('API Response Data:', data);
+        return data;
+    });
 
     const drawChartPromise = fetchPromise.then(data => {
-        let chart_data = [];
-        for (let i = 1; i <= 12; i++) {
-            const monthData = data.find(item => item.month === i);
-            const usageCount = monthData ? monthData.usage_count : 0;
-            chart_data.push(usageCount);
-        }
+        let chart_data = Array.from({ length: 12 }, (_, i) => {
+            const monthData = data.find(item => item.month === (i + 1).toString());
+            return monthData ? monthData.usage_count : 0;
+        });
+    
+        // 각 월에 대한 데이터 로깅
+        // console.log('Chart Data:', chart_data);
+    
         return chart_data;
     });
 
