@@ -1040,11 +1040,11 @@ def create_app():
             # 달별로 나누어 정확도 계산
             monthly_accuracy = (
                 filtered_results
-                .group_by(func.strftime('%Y-%m', Result.created_at))
+                .group_by(func.to_char(Result.created_at, 'YYYY'), func.to_char(Result.created_at, 'MM'))
                 .with_entities(
-                    func.strftime('%Y', Result.created_at).label('year'),
-                    func.strftime('%m', Result.created_at).label('month'),
-                    (func.sum(func.cast(Result.is_correct, db.Float)) / func.count(Result.is_correct)).label('accuracy')
+                    func.to_char(Result.created_at, 'YYYY').label('year'),
+                    func.to_char(Result.created_at, 'MM').label('month'),
+                    (func.sum(db.case({Result.is_correct: 1}, else_=0).cast(db.Float())) / func.count()).label('accuracy')
                 )
             )
 
