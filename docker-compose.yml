@@ -6,7 +6,7 @@ services:
     ports:
       - "5000:5000"
     volumes:
-      - "C:\\TEST:/scan"
+      - "E:\\plugin:/scan"
     depends_on:
       postgres:
         condition: service_healthy
